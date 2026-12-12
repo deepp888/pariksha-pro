@@ -1,5 +1,6 @@
 import json
 import os
+import urllib.error
 import urllib.request
 from django.core.mail.backends.base import BaseEmailBackend
 
@@ -9,6 +10,7 @@ class BrevoEmailBackend(BaseEmailBackend):
         api_key = os.environ.get("BREVO_API_KEY", "").strip()
         sender_email = os.environ.get("EMAIL_HOST_USER", "").strip()
         if not api_key or not sender_email:
+            print(f"[BREVO] SKIPPED: api_key_set={bool(api_key)}, sender_email={sender_email!r}", flush=True)
             return 0
 
         sent_count = 0
@@ -39,9 +41,13 @@ class BrevoEmailBackend(BaseEmailBackend):
             )
             try:
                 with urllib.request.urlopen(req, timeout=10) as resp:
+                    body = resp.read().decode("utf-8", errors="ignore")
+                    print(f"[BREVO] OK {resp.status} -> to={msg.to} | resp={body}", flush=True)
                     if 200 <= resp.status < 300:
                         sent_count += 1
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="ignore")
+                print(f"[BREVO] HTTP ERROR {e.code} -> to={msg.to} | resp={err_body}", flush=True)
             except Exception as e:
-                if not self.fail_silently:
-                    raise e
+                print(f"[BREVO] ERROR -> {e}", flush=True)
         return sent_count
