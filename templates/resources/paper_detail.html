@@ -1,0 +1,145 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ paper.title_gu }} — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">હોમ</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'resources:paper_list' %}" class="text-decoration-none">જૂના પ્રશ્નપત્રો</a></li>
+                <li class="breadcrumb-item active">{{ paper.title_gu|truncatechars:40 }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Left Info & Answer Keys -->
+            <div class="col-lg-4">
+                <div class="pp-card mb-3">
+                    <div class="mb-2">
+                        {% if paper.is_official_verified %}
+                            <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>અધિકૃત ચકાસાયેલ (Official Verified)</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">ડેમો / મોડેલ પેપર (Unverified Demo)</span>
+                        {% endif %}
+                    </div>
+                    <h1 class="h5 fw-bold mb-3" style="color: var(--pp-navy);">{{ paper.title_gu }}</h1>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-3">
+                        <li><strong>પરીક્ષા:</strong> {{ paper.examination.name_gu }}</li>
+                        <li><strong>વર્ષ:</strong> {{ paper.exam_year }}</li>
+                        {% if paper.exam_date %}<li><strong>પરીક્ષા તારીખ:</strong> {{ paper.exam_date|date:"d M Y" }}</li>{% endif %}
+                        <li><strong>ભાષા:</strong> {{ paper.language }}</li>
+                        <li><strong>પ્રકાર:</strong> {{ paper.get_paper_type_display }}</li>
+                    </ul>
+
+                    <div class="d-flex flex-column gap-2">
+                        {% if pdf_url and paper.allow_download %}
+                            <a href="{{ pdf_url }}" download class="btn btn-pp-primary w-100 py-2 small">
+                                <i class="bi bi-download me-1"></i> <span data-gu="PDF ડાઉનલોડ કરો" data-en="Download PDF">PDF ડાઉનલોડ કરો</span>
+                            </a>
+                        {% endif %}
+                        {% if paper.official_source_url %}
+                            <a href="{{ paper.official_source_url }}" target="_blank" rel="noopener" class="btn btn-pp-outline w-100 py-2 small">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> <span data-gu="અધિકૃત સ્રોત લિંક" data-en="Official Source URL">અધિકૃત સ્રોત લિંક</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Answer Keys Card -->
+                <div class="pp-card">
+                    <h2 class="h6 fw-bold mb-3" style="color: var(--pp-navy);">
+                        <i class="bi bi-key me-1 text-warning"></i> <span data-gu="આન્સર કી (Answer Keys)" data-en="Answer Keys">આન્સર કી (Answer Keys)</span>
+                    </h2>
+                    {% for key in paper.answer_keys.all %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <div class="small fw-semibold">{{ key.get_key_type_display }}</div>
+                            {% if key.is_verified %}<span class="badge bg-success bg-opacity-10 text-success">Verified</span>{% endif %}
+                        </div>
+                        {% if key.pdf_file %}
+                            <a href="{{ key.pdf_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">જુઓ</a>
+                        {% elif key.official_url %}
+                            <a href="{{ key.official_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">સ્રોત</a>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="small text-muted mb-0">આ પ્રશ્નપત્ર માટે આન્સર કી હજુ અપલોડ કરવામાં આવી નથી.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right PDF.js Viewer -->
+            <div class="col-lg-8">
+                <div class="pp-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0" style="color: var(--pp-navy);"><i class="bi bi-eye me-1 text-warning"></i> PDF પ્રિવ્યુ (PDF.js)</h2>
+                        {% if paper.pdf_file %}
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" id="prevPage" class="btn btn-sm btn-outline-secondary">પાછળ</button>
+                            <span class="small fw-semibold">પેજ <span id="pageNum">1</span> / <span id="pageCount">-</span></span>
+                            <button type="button" id="nextPage" class="btn btn-sm btn-outline-secondary">આગળ</button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if paper.pdf_file %}
+                        <div class="border rounded-3 bg-light text-center p-2 overflow-auto">
+                            <canvas id="pdfCanvas" style="max-width: 100%; height: auto;"></canvas>
+                        </div>
+                    {% elif paper.external_pdf_url %}
+                        <div class="text-center py-5 bg-light rounded-3">
+                            <p class="small text-muted mb-3">આ પ્રશ્નપત્ર બાહ્ય અધિકૃત લિંક પર ઉપલબ્ધ છે.</p>
+                            <a href="{{ paper.external_pdf_url }}" target="_blank" rel="noopener" class="btn btn-pp-primary">નવા ટેબમાં PDF ખોલો</a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 bg-light rounded-3">
+                            <i class="bi bi-file-earmark-pdf fs-1 text-muted"></i>
+                            <p class="small text-muted mt-2 mb-0"><div class="p-4 rounded-4 text-center" style="background: #F6F8FC; border: 1px solid #E6ECF4;">
+    <div class="mb-2" style="font-size: 2rem; color: #061E47;"><i class="bi bi-file-earmark-pdf-fill text-danger"></i></div>
+    <h5 class="fw-bold mb-1" style="color: #061E47;">ઓરિજિનલ પ્રશ્નપત્ર (Official Paper)</h5>
+    <p class="small text-muted mb-3">આ પરીક્ષાનું અસલ પેપર અને આન્સર-કી નીચેની ઓફિશિયલ લિંક પરથી સીધું ઓપન / ડાઉનલોડ કરો.</p>
+    <a href="{{ paper.external_pdf_url|default:paper.official_source_url|default:'https://ojas.gujarat.gov.in/' }}" target="_blank" rel="noopener noreferrer" class="btn btn-pp-primary rounded-pill px-4 py-2 fw-bold">
+        <i class="bi bi-box-arrow-up-right me-1"></i> ઓરિજિનલ પેપર ખોલો (Open Official Link)
+    </a>
+</div></p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if paper.pdf_file %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const url = "{{ paper.pdf_file.url }}";
+let pdfDoc = null, pageNum = 1;
+const canvas = document.getElementById('pdfCanvas');
+const ctx = canvas.getContext('2d');
+
+function renderPage(num) {
+    pdfDoc.getPage(num).then(page => {
+        const viewport = page.getViewport({ scale: 1.35 });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+        page.render({ canvasContext: ctx, viewport: viewport });
+        document.getElementById('pageNum').textContent = num;
+    });
+}
+
+pdfjsLib.getDocument(url).promise.then(doc => {
+    pdfDoc = doc;
+    document.getElementById('pageCount').textContent = doc.numPages;
+    renderPage(pageNum);
+});
+
+document.getElementById('prevPage').addEventListener('click', () => { if (pageNum > 1) { pageNum--; renderPage(pageNum); } });
+document.getElementById('nextPage').addEventListener('click', () => { if (pdfDoc && pageNum < pdfDoc.numPages) { pageNum++; renderPage(pageNum); } });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,110 @@
+﻿{% extends 'base.html' %}
+{% block title %}મારા બુકમાર્ક્સ અને રિવિઝન — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+            <div>
+                <h1 class="pp-section-title mb-1" data-gu="મારા બુકમાર્ક્સ અને રિવિઝન યાદી" data-en="My Bookmarks & Revision List">મારા બુકમાર્ક્સ અને રિવિઝન યાદી</h1>
+                <p class="pp-section-desc mb-0" data-gu="સેવ કરેલા પ્રશ્નો, પ્રશ્નપત્રો અને વિડિયો લેકચર અહીંથી ફરી રિવાઇઝ કરો." data-en="Revise your bookmarked questions, papers, and saved video lectures.">સેવ કરેલા પ્રશ્નો, પ્રશ્નપત્રો અને વિડિયો લેકચર અહીંથી ફરી રિવાઇઝ કરો.</p>
+            </div>
+            <a href="{% url 'accounts:dashboard' %}" class="btn btn-pp-outline py-2 px-3 small">ડેશબોર્ડ પર જાઓ</a>
+        </div>
+
+        <ul class="nav nav-pills gap-2 mb-4" id="bmTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-questions">
+                    પ્રશ્નો ({{ question_bms.count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-papers">
+                    પ્રશ્નપત્રો ({{ paper_bms.count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-videos">
+                    વિડિયો લેકચર ({{ video_bms.count }})
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Bookmarked Questions -->
+            <div class="tab-pane fade show active" id="tab-questions">
+                <div class="d-flex flex-column gap-3">
+                    {% for bm in question_bms %}
+                    <div class="pp-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="pp-exam-badge">{{ bm.question.subject.name_gu }}</span>
+                            <form method="post" action="{% url 'engagement:toggle_question_bookmark' bm.question.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">દૂર કરો</button>
+                            </form>
+                        </div>
+                        <h2 class="h6 fw-bold mb-2" style="color: var(--pp-navy);">{{ bm.question.question_text_gu }}</h2>
+                        <div class="small mb-2">
+                            {% for opt in bm.question.options.all %}
+                                <div class="{% if opt.is_correct %}text-success fw-bold{% endif %}">
+                                    {{ opt.label }}. {{ opt.option_text_gu }} {% if opt.is_correct %}✓{% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="p-2 rounded-3 bg-light small">
+                            <strong>સમજૂતી:</strong> {{ bm.question.explanation_gu }}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="pp-card text-center py-5">
+                        <p class="text-muted mb-3">તમે હજુ કોઈ પ્રશ્ન બુકમાર્ક કર્યો નથી.</p>
+                        <a href="{% url 'questions:bank' %}" class="btn btn-pp-primary py-2 px-4 small">પ્રશ્નબેંક જુઓ</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Bookmarked Papers -->
+            <div class="tab-pane fade" id="tab-papers">
+                <div class="row g-3">
+                    {% for bm in paper_bms %}
+                    <div class="col-md-6">
+                        <div class="pp-card d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small">{{ bm.paper.title_gu }}</div>
+                                <div class="small text-muted">{{ bm.paper.examination.name_gu }} • {{ bm.paper.exam_year }}</div>
+                            </div>
+                            <a href="{% url 'resources:paper_detail' bm.paper.pk %}" class="btn btn-sm btn-pp-navy">જુઓ</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12"><div class="pp-card text-center py-4 text-muted small">કોઈ પ્રશ્નપત્ર સેવ કરેલ નથી.</div></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Bookmarked Videos -->
+            <div class="tab-pane fade" id="tab-videos">
+                <div class="row g-3">
+                    {% for bm in video_bms %}
+                    <div class="col-md-6">
+                        <div class="pp-card d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small">{{ bm.video.title_gu }}</div>
+                                <div class="small text-muted">
+                                    {{ bm.video.channel_name }}
+                                    {% if bm.video_completed %} • <span class="text-success fw-semibold">પૂર્ણ ✓</span>{% endif %}
+                                </div>
+                            </div>
+                            <a href="{% url 'resources:video_detail' bm.video.pk %}" class="btn btn-sm btn-pp-navy">જુઓ</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12"><div class="pp-card text-center py-4 text-muted small">કોઈ વિડિયો સેવ કરેલ નથી.</div></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

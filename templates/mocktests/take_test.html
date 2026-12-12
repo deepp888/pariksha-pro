@@ -1,0 +1,664 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{{ mock_test.title_gu }} — PARIKSHA PRO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --pp-navy: #061E47;
+            --pp-orange: #FF6B00;
+            --pp-orange-grad: linear-gradient(135deg, #FF9E00 0%, #FF4D00 100%);
+            --pp-orange-soft: rgba(255, 107, 0, 0.09);
+            --pp-border: #E5EAF2;
+            --pp-bg: #F4F7FB;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow-x: clip;
+            background: var(--pp-bg);
+            color: #0F172A;
+            font-family: 'Hind Vadodara', 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.6;
+            touch-action: manipulation;
+        }
+
+        body {
+            padding-top: 64px;
+            padding-bottom: calc(82px + env(safe-area-inset-bottom));
+        }
+
+        /* Clean Fixed Exam Header (Never breaks on mobile) */
+        .exam-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--pp-border);
+            z-index: 1040;
+            display: flex;
+            align-items: center;
+        }
+
+        .exam-progress-track {
+            position: fixed;
+            top: 60px; left: 0; right: 0;
+            height: 3px;
+            background: #E2E8F0;
+            z-index: 1039;
+        }
+
+        .exam-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--pp-orange-grad);
+            transition: width 0.25s ease;
+        }
+
+        .brand-mini {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .brand-mini-text {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: -0.03em;
+            color: var(--pp-navy);
+        }
+
+        .brand-mini-pro {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 0.62rem;
+            letter-spacing: 0.06em;
+            color: #fff;
+            background: var(--pp-orange-grad);
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+
+        .timer-chip {
+            background: rgba(6, 30, 71, 0.07);
+            color: var(--pp-navy);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .timer-chip.danger {
+            background: #FEE2E2;
+            color: #DC2626;
+            animation: pulseRed 1.2s infinite;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.72; }
+        }
+
+        /* Question Card */
+        .exam-card {
+            background: #FFFFFF;
+            border: 1px solid var(--pp-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 18px rgba(6, 30, 71, 0.04);
+        }
+
+        .q-meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(6, 30, 71, 0.07);
+            color: var(--pp-navy);
+        }
+
+        .save-pill {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #059669;
+            background: rgba(16, 185, 129, 0.10);
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .q-title {
+            font-size: clamp(1.06rem, 2.4vw, 1.26rem);
+            font-weight: 700;
+            color: var(--pp-navy);
+            line-height: 1.62;
+            margin: 1rem 0 1.25rem;
+            word-break: break-word;
+        }
+
+        /* Thumb-Friendly App-Grade Option Cards */
+        .exam-opt {
+            width: 100%;
+            min-height: 54px;
+            text-align: left;
+            background: #FFFFFF;
+            border: 1.5px solid var(--pp-border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 0.96rem;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+            word-break: break-word;
+        }
+
+        .exam-opt:active {
+            transform: scale(0.988);
+        }
+
+        .exam-opt:hover {
+            border-color: var(--pp-navy);
+            background: #F8FAFC;
+        }
+
+        .exam-opt.selected {
+            border-color: var(--pp-orange);
+            background: var(--pp-orange-soft);
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(255, 107, 0, 0.12);
+        }
+
+        .exam-opt.opt-e-selected {
+            border-color: #475569;
+            background: #F1F5F9;
+            font-weight: 600;
+        }
+
+        .opt-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: #F1F5F9;
+            color: var(--pp-navy);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.84rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .exam-opt.selected .opt-circle {
+            background: var(--pp-orange);
+            color: #FFFFFF;
+        }
+
+        .exam-opt.opt-e-selected .opt-circle {
+            background: #475569;
+            color: #FFFFFF;
+        }
+
+        .opt-text {
+            flex: 1;
+            line-height: 1.45;
+        }
+
+        .opt-check {
+            color: var(--pp-orange);
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            display: none;
+        }
+
+        .exam-opt.selected .opt-check {
+            display: inline-block;
+        }
+
+        /* Question Palette Grid */
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .palette-btn {
+            height: 40px;
+            border-radius: 10px;
+            border: 1.5px solid var(--pp-border);
+            background: #FFFFFF;
+            color: var(--pp-navy);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.12s ease;
+        }
+
+        .palette-btn.current {
+            border-color: var(--pp-navy);
+            box-shadow: 0 0 0 2.5px rgba(6, 30, 71, 0.2);
+        }
+
+        .palette-btn.answered {
+            background: #16A34A;
+            color: #FFFFFF;
+            border-color: #16A34A;
+        }
+
+        .palette-btn.opt-e {
+            background: #475569;
+            color: #FFFFFF;
+            border-color: #475569;
+        }
+
+        .palette-btn.review {
+            background: var(--pp-orange);
+            color: #FFFFFF;
+            border-color: var(--pp-orange);
+        }
+
+        /* Summary Stat Chips inside Palette */
+        .stat-chip {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Sticky Bottom Action Bar */
+        .exam-bottom-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--pp-border);
+            padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+            z-index: 1040;
+            box-shadow: 0 -4px 16px rgba(6, 30, 71, 0.05);
+        }
+
+        .btn-exam-primary {
+            background: var(--pp-orange-grad);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .btn-exam-navy {
+            background: var(--pp-navy);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .btn-exam-navy:hover, .btn-exam-primary:hover {
+            color: #FFFFFF;
+            opacity: 0.94;
+        }
+
+        /* Mobile Tuning */
+        @media (max-width: 575.98px) {
+            .container { padding-left: 12px; padding-right: 12px; }
+            .exam-card { padding: 1.15rem 1rem; border-radius: 16px; }
+            .brand-mini-text { font-size: 0.92rem; }
+            .timer-chip { font-size: 0.8rem; padding: 5px 9px; }
+            .exam-opt { padding: 11px 12px; font-size: 0.94rem; gap: 10px; }
+            .opt-circle { width: 30px; height: 30px; font-size: 0.8rem; }
+            .palette-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+            .palette-btn { height: 38px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Clean Non-Breaking Fixed Topbar -->
+    <header class="exam-header">
+        <div class="container d-flex justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                <span class="brand-mini">
+                    <span class="brand-mini-text">PARIKSHA</span>
+                    <span class="brand-mini-pro">PRO</span>
+                </span>
+                <span class="text-muted opacity-50 d-none d-md-inline">|</span>
+                <div class="fw-bold text-truncate small d-none d-md-block" style="color: var(--pp-navy); max-width: 340px;">
+                    {{ mock_test.title_gu }}
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <div class="timer-chip" id="timerChip">
+                    <i class="bi bi-stopwatch-fill"></i>
+                    <span id="timerDisplay">--:--</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-exam-primary px-3 py-1" style="min-height: 34px;" data-bs-toggle="modal" data-bs-target="#submitModal">
+                    Submit
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Live Progress Bar -->
+    <div class="exam-progress-track">
+        <div class="exam-progress-fill" id="progressBar"></div>
+    </div>
+
+    <!-- Main Distraction-Free Exam Canvas -->
+    <div class="container mt-3 mt-md-4">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="exam-card">
+                    <!-- Question Meta Row -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="q-meta-pill" id="qSubject">-</span>
+                        <span class="save-pill" id="saveStatus">Saved ✓</span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h1 class="q-title" id="qText"></h1>
+
+                    <!-- Options List (A-D + Official Option E) -->
+                    <div class="d-flex flex-column gap-2" id="optionsBox"></div>
+
+                    <!-- Review & Clear Utility Row -->
+                    <div class="d-flex justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+                        <button type="button" id="markReviewBtn" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3 py-2 fw-semibold">
+                            <i class="bi bi-flag me-1"></i>રિવ્યુ માટે રાખો
+                        </button>
+                        <button type="button" id="clearBtn" class="btn btn-sm btn-light text-muted rounded-pill px-3 py-2 fw-semibold">
+                            <i class="bi bi-eraser me-1"></i>જવાબ ભૂંસો
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop Question Palette Sidebar -->
+            <div class="col-lg-4 d-none d-lg-block">
+                <div class="exam-card p-4" style="position: sticky; top: 82px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0" style="color: var(--pp-navy);">Question Palette</h2>
+                        <span class="small fw-bold text-muted" id="desktopCountBadge">0 / 0</span>
+                    </div>
+                    <div class="palette-grid mb-3" id="paletteDesktop" style="max-height: 52vh; overflow-y: auto; padding: 2px;"></div>
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                        <span class="stat-chip bg-success bg-opacity-10 text-success"><span class="badge bg-success">&nbsp;</span> જવાબ</span>
+                        <span class="stat-chip" style="background: rgba(255,107,0,0.12); color: #C2410C;"><span class="badge" style="background: var(--pp-orange);">&nbsp;</span> રિવ્યુ</span>
+                        <span class="stat-chip bg-secondary bg-opacity-10 text-secondary"><span class="badge" style="background: #475569;">&nbsp;</span> વિકલ્પ E</span>
+                        <span class="stat-chip bg-light text-dark border"><span class="badge bg-white text-dark border">&nbsp;</span> ખાલી</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App-Grade Sticky Bottom Navigation Bar -->
+    <div class="exam-bottom-bar">
+        <div class="container d-flex justify-content-between align-items-center gap-2">
+            <button type="button" id="prevBtn" class="btn btn-outline-secondary rounded-pill px-3 px-md-4 py-2 fw-bold" style="min-width: 96px;">
+                <i class="bi bi-chevron-left"></i> Prev
+            </button>
+
+            <!-- Mobile: Tap to open Question Palette Drawer -->
+            <button type="button" class="btn btn-light border rounded-pill px-3 py-2 fw-bold d-lg-none d-inline-flex align-items-center gap-2" style="color: var(--pp-navy); font-size: 0.86rem;" data-bs-toggle="offcanvas" data-bs-target="#mobilePalette">
+                <i class="bi bi-grid-3x3-gap-fill text-warning"></i>
+                <span id="qCounterMobile">1 / 1</span>
+            </button>
+
+            <!-- Desktop: Counter -->
+            <span class="small fw-bold text-muted d-none d-lg-inline" id="qCounterBottom">1 / 1</span>
+
+            <button type="button" id="nextBtn" class="btn btn-exam-navy px-3 px-md-4 py-2" style="min-width: 106px;">
+                Next <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Slide-Up Question Palette Drawer -->
+    <div class="offcanvas offcanvas-bottom rounded-top-4" tabindex="-1" id="mobilePalette" style="height: 70vh;">
+        <div class="offcanvas-header border-bottom py-3">
+            <div>
+                <h5 class="offcanvas-title fw-bold h6 mb-0" style="color: var(--pp-navy);">પ્રશ્ન પસંદ કરો (All Questions)</h5>
+                <div class="small text-muted" id="mobilePaletteStats">0 Answered</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body pt-3">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="stat-chip bg-success bg-opacity-10 text-success"><span class="badge bg-success">&nbsp;</span> જવાબ</span>
+                <span class="stat-chip" style="background: rgba(255,107,0,0.12); color: #C2410C;"><span class="badge" style="background: var(--pp-orange);">&nbsp;</span> રિવ્યુ</span>
+                <span class="stat-chip bg-secondary bg-opacity-10 text-secondary"><span class="badge" style="background: #475569;">&nbsp;</span> વિકલ્પ E</span>
+                <span class="stat-chip bg-light text-dark border"><span class="badge bg-white text-dark border">&nbsp;</span> ખાલી (-0.25)</span>
+            </div>
+            <div class="palette-grid pb-4" id="paletteMobile"></div>
+        </div>
+    </div>
+
+    <!-- Submit Confirmation Modal -->
+    <div class="modal fade" id="submitModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 p-2 shadow-lg">
+                <div class="modal-header border-0 pb-1">
+                    <h5 class="modal-title fw-bold" style="color: var(--pp-navy);">ટેસ્ટ સબમિટ કરવી છે?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body small text-muted">
+                    <p id="submitSummary" class="mb-0 fw-semibold"></p>
+                </div>
+                <div class="modal-footer border-0 pt-2">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3 small fw-semibold" data-bs-dismiss="modal">પાછા જાઓ</button>
+                    <form id="submitForm" method="post" action="{% url 'mocktests:submit' attempt.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="auto_submit" id="autoSubmitInput" value="0">
+                        <button type="submit" class="btn btn-exam-primary px-4 py-2 small">હા, સબમિટ કરો</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    const questions = {{ questions_json|safe }};
+    const saveUrl = "{% url 'mocktests:save_answer' attempt.id %}";
+    const csrfToken = "{{ csrf_token }}";
+    let currentIdx = 0;
+    let remaining = {{ remaining_seconds }};
+
+    function buildPaletteInto(containerId, closeDrawer) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        box.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'palette-btn';
+            if (idx === currentIdx) btn.classList.add('current');
+            if (q.is_marked_for_review) btn.classList.add('review');
+            else if (q.selected_option_id) btn.classList.add('answered');
+            else if (q.is_option_e) btn.classList.add('opt-e');
+            btn.textContent = q.index;
+            btn.onclick = () => {
+                currentIdx = idx;
+                renderQuestion(true);
+                if (closeDrawer) {
+                    const el = document.getElementById('mobilePalette');
+                    const oc = bootstrap.Offcanvas.getInstance(el);
+                    if (oc) oc.hide();
+                }
+            };
+            box.appendChild(btn);
+        });
+    }
+
+    function updatePalettesAndProgress() {
+        buildPaletteInto('paletteDesktop', false);
+        buildPaletteInto('paletteMobile', true);
+
+        const answeredCount = questions.filter(q => q.selected_option_id || q.is_option_e).length;
+        const blankCount = questions.length - answeredCount;
+        const pct = questions.length ? Math.round((answeredCount / questions.length) * 100) : 0;
+
+        document.getElementById('progressBar').style.width = `${pct}%`;
+        document.getElementById('desktopCountBadge').textContent = `${answeredCount} / ${questions.length} Done`;
+        const mobileStats = document.getElementById('mobilePaletteStats');
+        if (mobileStats) {
+            mobileStats.textContent = `Answered: ${answeredCount} • Blank: ${blankCount}`;
+        }
+        document.getElementById('submitSummary').textContent =
+            `કુલ પ્રશ્નો: ${questions.length} | ચિહ્નિત (A-E): ${answeredCount} | ખાલી (-0.25 કપાશે): ${blankCount}`;
+    }
+
+    function autoSave(q) {
+        const statusEl = document.getElementById('saveStatus');
+        statusEl.textContent = 'Saving...';
+        fetch(saveUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({
+                question_id: q.id,
+                option_id: q.selected_option_id,
+                is_marked_for_review: q.is_marked_for_review,
+                is_option_e: q.is_option_e
+            })
+        }).then(() => {
+            statusEl.textContent = 'Saved ✓';
+        }).catch(() => {
+            statusEl.textContent = 'Offline';
+        });
+    }
+
+    function renderQuestion(scrollToTop = false) {
+        const q = questions[currentIdx];
+        document.getElementById('qSubject').textContent = `${q.subject} • Q ${q.index}`;
+        document.getElementById('qCounterBottom').textContent = `${q.index} / ${questions.length}`;
+        const mobCounter = document.getElementById('qCounterMobile');
+        if (mobCounter) mobCounter.textContent = `${q.index} / ${questions.length}`;
+        document.getElementById('qText').textContent = `${q.index}. ${q.text}`;
+
+        const reviewBtn = document.getElementById('markReviewBtn');
+        reviewBtn.innerHTML = q.is_marked_for_review
+            ? '<i class="bi bi-flag-fill me-1 text-warning"></i>રિવ્યુમાં છે ✓'
+            : '<i class="bi bi-flag me-1"></i>રિવ્યુ માટે રાખો';
+
+        const optBox = document.getElementById('optionsBox');
+        optBox.innerHTML = '';
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'exam-opt' + (q.selected_option_id === opt.id ? ' selected' : '');
+            btn.innerHTML = `<span class="opt-circle">${opt.label}</span><span class="opt-text">${opt.text}</span><i class="bi bi-check-circle-fill opt-check"></i>`;
+            btn.onclick = () => {
+                q.selected_option_id = opt.id;
+                q.is_option_e = false;
+                renderQuestion(false);
+                autoSave(q);
+            };
+            optBox.appendChild(btn);
+        });
+
+        // Official GPRB Option E
+        const btnE = document.createElement('button');
+        btnE.type = 'button';
+        btnE.className = 'exam-opt' + (q.is_option_e ? ' opt-e-selected' : '');
+        btnE.innerHTML = `<span class="opt-circle">E</span><span class="opt-text">જવાબ આપવા માંગતો નથી <small class="text-muted d-block">(કોઈ નેગેટિવ માર્ક નહીં)</small></span>`;
+        btnE.onclick = () => {
+            q.selected_option_id = null;
+            q.is_option_e = true;
+            renderQuestion(false);
+            autoSave(q);
+        };
+        optBox.appendChild(btnE);
+
+        document.getElementById('prevBtn').disabled = currentIdx === 0;
+        const nextBtn = document.getElementById('nextBtn');
+        if (currentIdx === questions.length - 1) {
+            nextBtn.innerHTML = 'Finish <i class="bi bi-check2-circle ms-1"></i>';
+        } else {
+            nextBtn.innerHTML = 'Next <i class="bi bi-chevron-right"></i>';
+        }
+
+        updatePalettesAndProgress();
+        if (scrollToTop) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    document.getElementById('prevBtn').onclick = () => {
+        if (currentIdx > 0) { currentIdx--; renderQuestion(true); }
+    };
+    document.getElementById('nextBtn').onclick = () => {
+        if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion(true);
+        } else {
+            new bootstrap.Modal(document.getElementById('submitModal')).show();
+        }
+    };
+    document.getElementById('clearBtn').onclick = () => {
+        questions[currentIdx].selected_option_id = null;
+        questions[currentIdx].is_option_e = false;
+        renderQuestion(false);
+        autoSave(questions[currentIdx]);
+    };
+    document.getElementById('markReviewBtn').onclick = () => {
+        questions[currentIdx].is_marked_for_review = !questions[currentIdx].is_marked_for_review;
+        renderQuestion(false);
+        autoSave(questions[currentIdx]);
+    };
+
+    function tickTimer() {
+        const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const s = String(remaining % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        if (remaining <= 120) {
+            document.getElementById('timerChip').classList.add('danger');
+        }
+        if (remaining <= 0) {
+            document.getElementById('autoSubmitInput').value = '1';
+            document.getElementById('submitForm').submit();
+            return;
+        }
+        remaining--;
+    }
+
+    renderQuestion(false);
+    tickTimer();
+    setInterval(tickTimer, 1000);
+    </script>
+</body>
+</html>

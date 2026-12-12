@@ -1,0 +1,149 @@
+﻿{% extends 'base.html' %}
+{% block title %}પરિણામ અને જવાબ સમીક્ષા — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+            <div>
+                <span class="pp-exam-badge mb-1 d-inline-block">{{ attempt.get_status_display }}</span>
+                <h1 class="pp-section-title mb-0">{{ mock_test.title_gu }} — પરિણામ</h1>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'mocktests:result_pdf' attempt.id %}" class="btn btn-pp-navy py-2 px-3 small">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Score Card PDF
+                </a>
+                <a href="{% url 'accounts:dashboard' %}" class="btn btn-pp-outline py-2 px-3 small">ડેશબોર્ડ</a>
+                <a href="{% url 'mocktests:list' %}" class="btn btn-pp-primary py-2 px-3 small">બીજી ટેસ્ટ આપો</a>
+            </div>
+        </div>
+
+        <!-- LRD 40% Qualifying Rule Status Card -->
+        <div class="pp-card mb-4" style="border-left: 5px solid {% if lrd_parts.overall_qualified %}#16a34a{% else %}#dc2626{% endif %};">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h6 fw-bold mb-0" style="color: var(--pp-navy);">
+                    <i class="bi bi-shield-check text-warning me-1"></i> LRD નવી પરીક્ષા પદ્ધતિ — 40% ક્વોલિફાઇંગ સ્ટેટસ
+                </h2>
+                {% if lrd_parts.overall_qualified %}
+                    <span class="badge bg-success px-3 py-2">LRD ક્વોલિફાઇડ (PASS) ✓</span>
+                {% else %}
+                    <span class="badge bg-danger px-3 py-2">40% થી ઓછા ગુણ (સુધારણા જરૂરી)</span>
+                {% endif %}
+            </div>
+            <div class="row g-3">
+                {% if lrd_parts.part_a.total_q > 0 %}
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold small" style="color: var(--pp-navy);">ભાગ-A (રીઝનિંગ, ગણિત, ગુજરાતી)</div>
+                            <div class="small text-muted">{{ lrd_parts.part_a.obtained_marks }} / {{ lrd_parts.part_a.max_marks }} ગુણ ({{ lrd_parts.part_a.percentage }}%)</div>
+                        </div>
+                        <span class="badge {% if lrd_parts.part_a.qualified %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if lrd_parts.part_a.qualified %}PASS (≥40%){% else %}FAIL (<40%){% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+                {% if lrd_parts.part_b.total_q > 0 %}
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 bg-light d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold small" style="color: var(--pp-navy);">ભાગ-B (બંધારણ, ઇતિહાસ, ભૂગોળ, વિજ્ઞાન, GK)</div>
+                            <div class="small text-muted">{{ lrd_parts.part_b.obtained_marks }} / {{ lrd_parts.part_b.max_marks }} ગુણ ({{ lrd_parts.part_b.percentage }}%)</div>
+                        </div>
+                        <span class="badge {% if lrd_parts.part_b.qualified %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if lrd_parts.part_b.qualified %}PASS (≥40%){% else %}FAIL (<40%){% endif %}
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Score Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="pp-card p-3 text-center">
+                    <div class="small text-muted">મેળવેલા ગુણ</div>
+                    <div class="h3 fw-bold mb-0" style="color: var(--pp-orange);">{{ attempt.obtained_marks }} / {{ attempt.total_marks }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="pp-card p-3 text-center">
+                    <div class="small text-muted">ટકાવારી</div>
+                    <div class="h3 fw-bold mb-0" style="color: var(--pp-navy);">{{ attempt.percentage }}%</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="pp-card p-3 text-center">
+                    <div class="small text-muted">સાચા / ખોટા / બાકી</div>
+                    <div class="h5 fw-bold mb-0">
+                        <span class="text-success">{{ attempt.correct_count }}</span> /
+                        <span class="text-danger">{{ attempt.wrong_count }}</span> /
+                        <span class="text-secondary">{{ attempt.unattempted_count }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="pp-card p-3 text-center">
+                    <div class="small text-muted">નેગેટિવ માર્ક્સ કપાયા</div>
+                    <div class="h3 fw-bold mb-0 text-danger">-{{ attempt.negative_marks_deducted }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject-wise Performance -->
+        <div class="pp-card mb-4">
+            <h2 class="h6 fw-bold mb-3" style="color: var(--pp-navy);">વિષયવાર પ્રદર્શન</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>વિષય</th><th>કુલ પ્રશ્નો</th><th>સાચા</th><th>ખોટા</th><th>બાકી</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for sub, data in subject_stats.items %}
+                        <tr>
+                            <td class="fw-semibold">{{ sub }}</td>
+                            <td>{{ data.total }}</td>
+                            <td class="text-success fw-semibold">{{ data.correct }}</td>
+                            <td class="text-danger fw-semibold">{{ data.wrong }}</td>
+                            <td class="text-muted">{{ data.unattempted }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Detailed Answer Review -->
+        <h2 class="h5 fw-bold mb-3" style="color: var(--pp-navy);">વિગતવાર જવાબ સમીક્ષા (Answer Review)</h2>
+        <div class="d-flex flex-column gap-3">
+            {% for item in review_items %}
+            <div class="pp-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="pp-exam-badge">{{ item.question.subject.name_gu }}</span>
+                    {% if item.status == 'correct' %}
+                        <span class="badge bg-success">સાચો જવાબ ✓</span>
+                    {% elif item.status == 'wrong' %}
+                        <span class="badge bg-danger">ખોટો જવાબ ✗</span>
+                    {% else %}
+                        <span class="badge bg-secondary">જવાબ આપેલ નથી</span>
+                    {% endif %}
+                </div>
+                <h3 class="h6 fw-bold mb-2">{{ item.index }}. {{ item.question.question_text_gu }}</h3>
+                <div class="small mb-2">
+                    <strong>તમારો જવાબ:</strong>
+                    {% if item.selected_option %}{{ item.selected_option.label }}. {{ item.selected_option.option_text_gu }}{% else %}<span class="text-muted">કોઈ નહીં</span>{% endif %}
+                    <br>
+                    <strong class="text-success">સાચો જવાબ:</strong>
+                    {% if item.correct_option %}{{ item.correct_option.label }}. {{ item.correct_option.option_text_gu }}{% endif %}
+                </div>
+                <div class="p-3 rounded-3 bg-light small">
+                    <strong><i class="bi bi-lightbulb-fill text-warning me-1"></i>સમજૂતી:</strong> {{ item.question.explanation_gu }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

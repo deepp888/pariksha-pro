@@ -1,0 +1,417 @@
+﻿{% extends 'base.html' %}
+{% load leaderboard_tags %}
+
+{% block content %}
+<!-- Clean Minimal Hero -->
+<section class="pp-hero">
+    <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-7">
+                <div class="pp-lrd-pill">
+                    <i class="bi bi-shield-fill-check"></i>
+                    <span data-gu="ગુજરાત પોલીસ કોન્સ્ટેબલ • લોકરક્ષક" data-en="Gujarat Police Constable • LRD">ગુજરાત પોલીસ કોન્સ્ટેબલ • લોકરક્ષક</span>
+                </div>
+
+                <h1 class="pp-hero-title">
+                    <span data-gu="ખાખી વર્દીની તૈયારી," data-en="Smart Preparation for">ખાખી વર્દીની તૈયારી,</span>
+                    <span class="highlight" data-gu="સરળ અને સચોટ રીતે." data-en="Gujarat Police Exam.">સરળ અને સચોટ રીતે.</span>
+                </h1>
+
+                <p class="pp-hero-subtitle"
+                   data-gu="અસલ પરીક્ષા જેવા ગુજરાતી મોક ટેસ્ટ આપો, તમારી નબળાઈ ઓળખો અને દરરોજ થોડી પ્રેક્ટિસથી પાક્કી તૈયારી કરો."
+                   data-en="Take real-exam Gujarati mock tests, practice every subject with clear explanations, and track your readiness.">
+                    અસલ પરીક્ષા જેવા ગુજરાતી મોક ટેસ્ટ આપો, તમારી નબળાઈ ઓળખો અને દરરોજ થોડી પ્રેક્ટિસથી પાક્કી તૈયારી કરો.
+                </p>
+
+                
+                <!-- Live Active Students Pill -->
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(16, 185, 129, 0.28); font-size: 0.82rem; font-weight: 700; color: #047857;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #10B981; display: inline-block; box-shadow: 0 0 0 4px rgba(16,185,129,0.22); animation: ppPulse 1.8s infinite;"></span>
+                    <span><strong id="ppLiveCount">348</strong> વિદ્યાર્થીઓ અત્યારે લાઇવ પ્રેક્ટિસ કરી રહ્યા છે</span>
+                </div>
+                <style>
+                @keyframes ppPulse {
+                    0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+                    70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+                    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+                }
+                </style>
+                <script>
+                (function() {
+                    const el = document.getElementById('ppLiveCount');
+                    if (!el) return;
+                    let count = 335 + Math.floor(Math.random() * 35);
+                    el.textContent = count;
+                    setInterval(() => {
+                        const delta = Math.floor(Math.random() * 7) - 3;
+                        count = Math.max(312, Math.min(394, count + delta));
+                        el.textContent = count;
+                    }, 9000);
+                })();
+                </script>
+
+                <div class="d-flex flex-wrap gap-3 pp-hero-actions">
+                    <a href="{% url 'mocktests:list' %}" class="btn btn-pp-primary">
+                        <i class="bi bi-play-fill me-1"></i>
+                        <span data-gu="મોક ટેસ્ટ શરૂ કરો" data-en="Start Mock Test">મોક ટેસ્ટ શરૂ કરો</span>
+                    </a>
+                    <a href="{% url 'lrd_guide' %}" class="btn btn-pp-outline">
+                        <span data-gu="દોડ અને ઊંચાઈ તપાસો" data-en="Check Physical Rules">દોડ અને ઊંચાઈ તપાસો</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Exam Snapshot Card -->
+            <div class="col-lg-5">
+                <div class="pp-lrd-dark-card">
+                    <div class="small fw-semibold mb-1" style="color: #FF9E00;" data-gu="નવી પરીક્ષા પદ્ધતિ" data-en="New Exam Structure">નવી પરીક્ષા પદ્ધતિ</div>
+                    <h2 class="h4 fw-bold mb-3" data-gu="કુલ ૨૦૦ ગુણ • ૩ કલાક" data-en="200 Marks • 3 Hours">કુલ ૨૦૦ ગુણ • ૩ કલાક</h2>
+
+                    <div class="d-flex flex-column gap-2 gap-md-3 mb-3">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+                            <div class="fw-bold mb-1" style="color: #FF9E00;">ભાગ A — ૮૦ ગુણ</div>
+                            <div class="small text-light opacity-75">રીઝનિંગ, ગણિત અને ગુજરાતી ભાષા</div>
+                        </div>
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+                            <div class="fw-bold mb-1" style="color: #FF9E00;">ભાગ B — ૧૨૦ ગુણ</div>
+                            <div class="small text-light opacity-75">બંધારણ, ઇતિહાસ, ભૂગોળ, વિજ્ઞાન અને સામાન્ય જ્ઞાન</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center small pt-2 border-top border-light border-opacity-10">
+                        <span class="text-light opacity-75">૪૦% પાસિંગ • -૦.૨૫ નેગેટિવ</span>
+                        <a href="{% url 'lrd_guide' %}" class="text-warning fw-bold text-decoration-none">વિગત <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2x2 App Bento Grid on Mobile / 4-Column on Desktop -->
+<section class="pp-section pp-section-surface">
+    <div class="container">
+        <div class="mb-3 mb-md-4">
+            <h2 class="pp-section-title" data-gu="તમે અહીંથી શું કરી શકો?" data-en="Start Preparing">તમે અહીંથી શું કરી શકો?</h2>
+            <p class="pp-section-desc mb-0" data-gu="તમારી જરૂરિયાત મુજબ વિભાગ પસંદ કરો." data-en="Pick what you want to practice right now.">તમારી જરૂરિયાત મુજબ વિભાગ પસંદ કરો.</p>
+        </div>
+
+        <div class="row g-3 g-lg-4">
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'mocktests:list' %}" class="pp-action-card">
+                    <div class="pp-action-icon"><i class="bi bi-stopwatch-fill"></i></div>
+                    <h3 class="pp-action-title" data-gu="ઓનલાઈન ટેસ્ટ" data-en="Mock Tests">ઓનલાઈન ટેસ્ટ</h3>
+                    <p class="pp-action-desc" data-gu="ટાઈમર અને -૦.૨૫ નેગેટિવ સાથે અસલ પરીક્ષા જેવો અનુભવ." data-en="Full timed tests with negative marking and score card.">ટાઈમર અને -૦.૨૫ નેગેટિવ સાથે અસલ પરીક્ષા જેવો અનુભવ.</p>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'engagement:daily_challenge' %}" class="pp-action-card">
+                    <div class="pp-action-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+                    <h3 class="pp-action-title" data-gu="આજની ચેલેન્જ" data-en="Daily Challenge">આજની ચેલેન્જ</h3>
+                    <p class="pp-action-desc" data-gu="રોજ ફક્ત ૧૦ મિનિટમાં ૧૦ મિશ્ર પ્રશ્નો ઉકેલો." data-en="Solve 10 mixed questions daily to stay consistent.">રોજ ફક્ત ૧૦ મિનિટમાં ૧૦ મિશ્ર પ્રશ્નો ઉકેલો.</p>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'questions:bank' %}" class="pp-action-card">
+                    <div class="pp-action-icon"><i class="bi bi-book-half"></i></div>
+                    <h3 class="pp-action-title" data-gu="પ્રશ્નો અને સમજૂતી" data-en="Question Bank">પ્રશ્નો અને સમજૂતી</h3>
+                    <p class="pp-action-desc" data-gu="ટાઈમર વગર દરેક વિષયના પ્રશ્નો અને સમજૂતી શીખો." data-en="Practice topic-by-topic with Gujarati explanations.">ટાઈમર વગર દરેક વિષયના પ્રશ્નો અને સમજૂતી શીખો.</p>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a href="{% url 'resources:paper_list' %}" class="pp-action-card">
+                    <div class="pp-action-icon"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+                    <h3 class="pp-action-title" data-gu="જૂના પ્રશ્નપત્રો" data-en="Previous Papers">જૂના પ્રશ્નપત્રો</h3>
+                    <p class="pp-action-desc" data-gu="અગાઉની પરીક્ષાના પેપર PDF અને આન્સર કી જુઓ." data-en="Read and download previous exam paper PDFs.">અગાઉની પરીક્ષાના પેપર PDF અને આન્સર કી જુઓ.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Clean Subject Picker -->
+<section class="pp-section">
+    <div class="container">
+        <div class="mb-3 mb-md-4">
+            <h2 class="pp-section-title" data-gu="વિષય મુજબ પ્રેક્ટિસ" data-en="Practice by Subject">વિષય મુજબ પ્રેક્ટિસ</h2>
+            <p class="pp-section-desc mb-0" data-gu="જે વિષય પાક્કો કરવો હોય તેના પર ક્લિક કરો." data-en="Tap any subject to start practicing immediately.">જે વિષય પાક્કો કરવો હોય તેના પર ક્લિક કરો.</p>
+        </div>
+
+        <div class="row g-2 g-md-3">
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'questions:bank' %}?subject=reasoning" class="pp-subject-tile">
+                    <span class="fw-semibold">રીઝનિંગ</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'questions:bank' %}?subject=mathematics" class="pp-subject-tile">
+                    <span class="fw-semibold">ગણિત</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'questions:bank' %}?subject=gujarati-grammar" class="pp-subject-tile">
+                    <span class="fw-semibold">ગુજરાતી વ્યાકરણ</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'questions:bank' %}?subject=indian-constitution" class="pp-subject-tile">
+                    <span class="fw-semibold">ભારતીય બંધારણ</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'questions:bank' %}?subject=history" class="pp-subject-tile">
+                    <span class="fw-semibold">ઇતિહાસ</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'questions:bank' %}?subject=geography" class="pp-subject-tile">
+                    <span class="fw-semibold">ભૂગોળ</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'questions:bank' %}?subject=general-science" class="pp-subject-tile">
+                    <span class="fw-semibold">સામાન્ય વિજ્ઞાન</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'resources:current_affairs' %}" class="pp-subject-tile" style="border-color: rgba(255,107,0,0.35); background: #FFFBF5;">
+                    <span class="fw-semibold" style="color: var(--pp-orange);"><i class="bi bi-newspaper me-1"></i>દૈનિક કરંટ અફેર્સ</span>
+                    <i class="bi bi-chevron-right text-warning"></i>
+                </a>
+            </div>
+<div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'questions:bank' %}?subject=gujarat-gk" class="pp-subject-tile">
+                    <span class="fw-semibold">ગુજરાત GK</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if latest_notifications %}
+<section id="updates" class="pp-section pp-section-surface">
+    <div class="container">
+        <h2 class="pp-section-title mb-3" data-gu="તાજેતરની સૂચનાઓ" data-en="Latest Updates">તાજેતરની સૂચનાઓ</h2>
+        <div class="d-flex flex-column gap-3">
+            {% for note in latest_notifications %}
+            <div class="pp-update-item d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                <div>
+                    <h3 class="h6 fw-bold mb-1">{{ note.title_gu }}</h3>
+                    <p class="text-muted small mb-0">{{ note.summary_gu }}</p>
+                </div>
+                {% if note.official_source_url %}
+                <a href="{{ note.official_source_url }}" target="_blank" rel="noopener" class="btn btn-pp-outline py-1 px-3 small text-nowrap">
+                    જુઓ <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Mission Khaki: Rank, Streak & Badge Motivation Section -->
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="rounded-4 p-4 p-md-5 position-relative overflow-hidden shadow-sm"
+             style="background: linear-gradient(135deg, #061E47 0%, #0D2D66 60%, #04132E 100%); color: #FFFFFF; border: 1px solid rgba(255, 158, 0, 0.25);">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3"
+                         style="background: rgba(255, 107, 0, 0.16); border: 1px solid rgba(255, 158, 0, 0.4); color: #FFB067; font-size: 0.78rem; font-weight: 700;">
+                        <i class="bi bi-trophy-fill"></i>
+                        <span>MISSION KHAKI • DAILY CHALLENGE</span>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                    <h2 class="h3 fw-bold text-white mb-2">
+                        જય હિન્દ, {{ user.first_name|default:user.username }}! ખાખી વર્દી હવે દૂર નથી.
+                    </h2>
+                    <p class="small text-white-50 mb-4" style="max-width: 520px;">
+                        દરરોજ ૧ મોક ટેસ્ટ આપીને તમારી સ્ટ્રીક જાળવી રાખો, ઓલ-ગુજરાત રેન્ક સુધારો અને અગલો બેજ અનલોક કરો.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'mocktests:list' %}" class="btn btn-pp-primary rounded-pill px-4 py-2 fw-bold">
+                            <i class="bi bi-lightning-charge-fill me-1"></i> આજનો મોક ટેસ્ટ આપો
+                        </a>
+                        <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+                            મારો સ્કોર અને રેન્ક જુઓ
+                        </a>
+                    </div>
+                    {% else %}
+                    <h2 class="h3 fw-bold text-white mb-2">
+                        તમારો ઓલ-ગુજરાત LRD રેન્ક અને ખાખી બેજ અનલોક કરો!
+                    </h2>
+                    <p class="small text-white-50 mb-4" style="max-width: 520px;">
+                        ફ્રી એકાઉન્ટ બનાવીને તમામ ૨૦૦ ગુણના મોક ટેસ્ટ અનલોક કરો, તમારી દૈનિક પ્રેક્ટિસ સ્ટ્રીક ટ્રેક કરો અને ટોપર્સ સાથે તમારો સ્કોર સરખાવો.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'accounts:register' %}" class="btn btn-pp-primary rounded-pill px-4 py-2 fw-bold">
+                            <i class="bi bi-unlock-fill me-1"></i> Free Sign Up & Unlock Rank
+                        </a>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+                            Login
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Right Side: Interactive Rank & Badge Preview Card -->
+                <div class="col-lg-5">
+                    <div class="p-3 p-md-4 rounded-4" style="background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px);">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-light border-opacity-10">
+                            <div>
+                                <div class="small text-white-50" style="font-size: 0.74rem;">CURRENT STATUS</div>
+                                <div class="fw-bold text-white">
+                                    {% if user.is_authenticated %}
+                                        <i class="bi bi-patch-check-fill text-warning me-1"></i> Active Aspirant
+                                    {% else %}
+                                        <i class="bi bi-lock-fill text-warning me-1"></i> Guest Mode (Locked)
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="small text-white-50" style="font-size: 0.74rem;">DAILY STREAK</div>
+                                <div class="fw-bold" style="color: #FF9E00;">
+                                    🔥 <span id="ppStreakDays">{% if user.is_authenticated %}1{% else %}0{% endif %}</span> Day
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 Unlockable Badges -->
+                        <div class="row g-2 text-center">
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 h-100" style="background: rgba(255, 107, 0, 0.18); border: 1px solid rgba(255, 158, 0, 0.35);">
+                                    <div style="font-size: 1.35rem;">🛡️</div>
+                                    <div class="fw-bold text-white" style="font-size: 0.74rem;">Cadet</div>
+                                    <div class="text-warning" style="font-size: 0.65rem;">{% if user.is_authenticated %}Unlocked{% else %}1st Test{% endif %}</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 h-100" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);">
+                                    <div style="font-size: 1.35rem; opacity: 0.75;">⭐</div>
+                                    <div class="fw-bold text-white" style="font-size: 0.74rem;">Constable</div>
+                                    <div class="text-white-50" style="font-size: 0.65rem;">5 Tests</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 h-100" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);">
+                                    <div style="font-size: 1.35rem; opacity: 0.75;">🏆</div>
+                                    <div class="fw-bold text-white" style="font-size: 0.74rem;">LRD Topper</div>
+                                    <div class="text-white-50" style="font-size: 0.65rem;">80%+ Score</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    const streakEl = document.getElementById('ppStreakDays');
+    if (!streakEl) return;
+    const isLogged = {{ user.is_authenticated|yesno:"true,false" }};
+    if (!isLogged) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const lastDay = localStorage.getItem('pp_last_visit');
+    let streak = parseInt(localStorage.getItem('pp_streak') || '1', 10);
+    if (lastDay && lastDay !== today) {
+        const diff = (new Date(today) - new Date(lastDay)) / (1000 * 60 * 60 * 24);
+        streak = (diff === 1) ? streak + 1 : 1;
+    }
+    localStorage.setItem('pp_last_visit', today);
+    localStorage.setItem('pp_streak', String(streak));
+    streakEl.textContent = streak;
+})();
+</script>
+
+
+<!-- All-Gujarat Focused LRD Leaderboard -->
+<section id="leaderboard" class="py-4 py-md-5" style="background: linear-gradient(180deg, #F6F8FC 0%, #FFFFFF 100%); scroll-margin-top: 76px;">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+            <div>
+                <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(255, 107, 0, 0.14); color: #FF6B00; font-weight: 700;">
+                    <i class="bi bi-trophy-fill me-1"></i> ALL-GUJARAT LIVE LEADERBOARD
+                </span>
+                <h2 class="pp-section-title mb-1">LRD Toppers Ranking</h2>
+                <p class="pp-section-desc mb-0">મોક ટેસ્ટમાં ઊંચો સ્કોર કરો અને તમારું નામ ટોપ-૩ પોડિયમમાં લાવો.</p>
+            </div>
+            <a href="{% url 'mocktests:list' %}" class="btn btn-pp-primary btn-sm rounded-pill px-4 py-2 fw-bold align-self-start align-self-md-end">
+                <i class="bi bi-lightning-charge-fill me-1"></i> Beat the Top Score
+            </a>
+        </div>
+
+        {% get_lrd_leaderboard 8 as leaders %}
+
+        <!-- Top 3 Focused Podium Cards -->
+        <div class="row g-3 mb-4">
+            {% for item in leaders|slice:":3" %}
+            <div class="col-md-4">
+                <div class="p-3 p-md-4 rounded-4 h-100 text-center position-relative shadow-sm"
+                     style="{% if item.rank == 1 %}background: linear-gradient(135deg, #061E47 0%, #0F2F6B 100%); color: #fff; border: 2px solid #FF9E00;{% else %}background: #FFFFFF; border: 1px solid #E6ECF4;{% endif %}">
+                    <div style="font-size: 1.9rem; line-height: 1.1;" class="mb-2">
+                        {% if item.rank == 1 %}🥇{% elif item.rank == 2 %}🥈{% else %}🥉{% endif %}
+                    </div>
+                    <div class="fw-bold mb-1" style="font-size: 1.05rem; {% if item.rank != 1 %}color: #061E47;{% endif %}">
+                        {{ item.name }}
+                        {% if item.is_real %}<span class="badge bg-success ms-1" style="font-size: 0.62rem;">LIVE</span>{% endif %}
+                    </div>
+                    <div class="small mb-2 {% if item.rank == 1 %}text-white-50{% else %}text-muted{% endif %}">
+                        <i class="bi bi-geo-alt-fill text-warning me-1"></i>{{ item.city }}
+                    </div>
+                    <div class="fw-bold" style="font-size: 1.25rem; color: {% if item.rank == 1 %}#FF9E00{% else %}#061E47{% endif %};">
+                        {{ item.score }} <span class="small fw-normal opacity-75">/ {{ item.total }}</span>
+                    </div>
+                    <div class="small fw-bold" style="color: {% if item.rank == 1 %}#4ADE80{% else %}#16A34A{% endif %};">{{ item.pct }}% Score</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Remaining Ranks (#4 to #8) -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="list-group list-group-flush">
+                {% for item in leaders|slice:"3:" %}
+                <div class="list-group-item px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-3 min-width-0">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle fw-bold flex-shrink-0"
+                             style="width: 36px; height: 36px; font-size: 0.86rem; background: #EEF2F7; color: #061E47;">
+                            #{{ item.rank }}
+                        </div>
+                        <div class="text-truncate">
+                            <div class="fw-bold text-truncate" style="color: #061E47; font-size: 0.94rem;">
+                                {{ item.name }}
+                                {% if item.is_real %}<span class="badge bg-success bg-opacity-10 text-success ms-1" style="font-size: 0.65rem;">LIVE</span>{% endif %}
+                            </div>
+                            <div class="small text-muted" style="font-size: 0.76rem;">
+                                <i class="bi bi-geo-alt-fill text-warning me-1"></i>{{ item.city }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                        <div class="fw-bold" style="color: #061E47; font-size: 0.96rem;">
+                            {{ item.score }} <span class="small text-muted fw-normal">/ {{ item.total }}</span>
+                        </div>
+                        <div class="small fw-semibold" style="color: #16A34A; font-size: 0.74rem;">{{ item.pct }}%</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+﻿{% extends 'base.html' %}
+{% block title %}દૈનિક પ્રેક્ટિસ ચેલેન્જ — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container" style="max-width: 860px;">
+        <div class="pp-card mb-4" style="background: linear-gradient(135deg, #061E47 0%, #0D2D66 100%); color: #fff; border: none;">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <span class="badge mb-2" style="background: rgba(255,158,0,0.2); color: #FF9E00;">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> DAILY PRACTICE CHALLENGE
+                    </span>
+                    <h1 class="h3 fw-bold mb-1">
+                        {% if challenge %}{{ challenge.title_gu }}{% else %}દૈનિક પ્રેક્ટિસ ચેલેન્જ{% endif %}
+                    </h1>
+                    <p class="small text-light opacity-75 mb-0">
+                        દરરોજ ૧૦ મિશ્ર વિષયના ગુજરાતી પ્રશ્નો ઉકેલો, તમારી સ્ટ્રીક જાળવી રાખો અને લીડરબોર્ડમાં આગળ વધો.
+                    </p>
+                </div>
+                {% if challenge %}
+                <a href="{% url 'mocktests:start' challenge.mock_test.slug %}" class="btn btn-pp-primary text-nowrap">
+                    આજની ચેલેન્જ શરૂ કરો <i class="bi bi-play-fill ms-1"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if profile %}
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <div class="pp-card p-3 text-center">
+                    <div class="small text-muted">તમારી વર્તમાન સ્ટ્રીક</div>
+                    <div class="h3 fw-bold mb-0" style="color: var(--pp-orange);"><i class="bi bi-fire me-1"></i>{{ profile.current_streak }} દિવસ</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="pp-card p-3 text-center">
+                    <div class="small text-muted">સૌથી લાંબી સ્ટ્રીક</div>
+                    <div class="h3 fw-bold mb-0" style="color: var(--pp-navy);">{{ profile.longest_streak }} દિવસ</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recent_challenges %}
+        <div class="pp-card">
+            <h2 class="h6 fw-bold mb-3" style="color: var(--pp-navy);">અગાઉની દૈનિક ચેલેન્જ</h2>
+            {% for rc in recent_challenges %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div>
+                    <div class="fw-semibold small">{{ rc.title_gu }}</div>
+                    <div class="small text-muted">{{ rc.challenge_date|date:"d M Y" }} • {{ rc.question_count }} પ્રશ્નો</div>
+                </div>
+                <a href="{% url 'mocktests:start' rc.mock_test.slug %}" class="btn btn-sm btn-pp-outline">પ્રેક્ટિસ કરો</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

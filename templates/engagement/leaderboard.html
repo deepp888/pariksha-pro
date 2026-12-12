@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load leaderboard_tags %}
+{% block title %}All-Gujarat LRD Leaderboard — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="py-4 py-md-5" style="background: linear-gradient(180deg, #F6F8FC 0%, #FFFFFF 100%);">
+    <div class="container" style="max-width: 960px;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4">
+            <div>
+                <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(255, 107, 0, 0.14); color: #FF6B00; font-weight: 700;">
+                    <i class="bi bi-trophy-fill me-1"></i> ALL-GUJARAT LIVE LEADERBOARD
+                </span>
+                <h1 class="h3 fw-bold mb-1" style="color: #061E47;">LRD Toppers Ranking</h1>
+                <p class="small text-muted mb-0">મોક ટેસ્ટમાં ઊંચો સ્કોર કરો અને તમારું નામ લાઇવ ટોપર્સ લિસ્ટમાં લાવો.</p>
+            </div>
+            <a href="{% url 'mocktests:list' %}" class="btn btn-pp-primary btn-sm rounded-pill px-4 py-2 fw-bold align-self-start align-self-md-end">
+                <i class="bi bi-lightning-charge-fill me-1"></i> Start Mock Test
+            </a>
+        </div>
+
+        {% get_lrd_leaderboard 20 as leaders %}
+
+        <!-- Top 3 Focused Podium -->
+        <div class="row g-3 mb-4">
+            {% for item in leaders|slice:":3" %}
+            <div class="col-12 col-md-4">
+                <div class="p-3 p-md-4 rounded-4 h-100 text-center shadow-sm"
+                     style="{% if item.rank == 1 %}background: linear-gradient(135deg, #061E47 0%, #0F2F6B 100%); color: #fff; border: 2px solid #FF9E00;{% else %}background: #FFFFFF; border: 1px solid #E6ECF4;{% endif %}">
+                    <div style="font-size: 1.9rem; line-height: 1.1;" class="mb-2">
+                        {% if item.rank == 1 %}🥇{% elif item.rank == 2 %}🥈{% else %}🥉{% endif %}
+                    </div>
+                    <div class="fw-bold mb-1" style="font-size: 1.05rem; {% if item.rank != 1 %}color: #061E47;{% endif %}">
+                        {{ item.name }}
+                        {% if item.is_real %}<span class="badge bg-success ms-1" style="font-size: 0.62rem;">LIVE</span>{% endif %}
+                    </div>
+                    <div class="small mb-2 {% if item.rank == 1 %}text-white-50{% else %}text-muted{% endif %}">
+                        <i class="bi bi-geo-alt-fill text-warning me-1"></i>{{ item.city }}
+                    </div>
+                    <div class="fw-bold" style="font-size: 1.25rem; color: {% if item.rank == 1 %}#FF9E00{% else %}#061E47{% endif %};">
+                        {{ item.score }} <span class="small fw-normal opacity-75">/ {{ item.total }}</span>
+                    </div>
+                    <div class="small fw-bold" style="color: {% if item.rank == 1 %}#4ADE80{% else %}#16A34A{% endif %};">{{ item.pct }}% Score</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Full Ranking List -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="list-group list-group-flush">
+                {% for item in leaders|slice:"3:" %}
+                <div class="list-group-item px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-3 min-width-0">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle fw-bold flex-shrink-0"
+                             style="width: 36px; height: 36px; font-size: 0.86rem; background: #EEF2F7; color: #061E47;">
+                            #{{ item.rank }}
+                        </div>
+                        <div class="text-truncate">
+                            <div class="fw-bold text-truncate" style="color: #061E47; font-size: 0.94rem;">
+                                {{ item.name }}
+                                {% if item.is_real %}<span class="badge bg-success bg-opacity-10 text-success ms-1" style="font-size: 0.65rem;">LIVE</span>{% endif %}
+                            </div>
+                            <div class="small text-muted" style="font-size: 0.76rem;">
+                                <i class="bi bi-geo-alt-fill text-warning me-1"></i>{{ item.city }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                        <div class="fw-bold" style="color: #061E47; font-size: 0.96rem;">
+                            {{ item.score }} <span class="small text-muted fw-normal">/ {{ item.total }}</span>
+                        </div>
+                        <div class="small fw-semibold" style="color: #16A34A; font-size: 0.74rem;">{{ item.pct }}%</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

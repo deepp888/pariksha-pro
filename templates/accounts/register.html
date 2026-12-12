@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}નવું એકાઉન્ટ બનાવો — PARIKSHA PRO{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pp-auth-wrap {
+        min-height: calc(100vh - 180px);
+        display: flex;
+        align-items: center;
+        padding: 2rem 0 3rem;
+        background: radial-gradient(circle at 50% 0%, rgba(255, 107, 0, 0.07) 0%, transparent 55%);
+    }
+    .pp-auth-card {
+        background: #ffffff;
+        border: 1px solid var(--pp-border);
+        border-radius: 22px;
+        padding: 2.2rem 2rem;
+        box-shadow: 0 14px 36px rgba(6, 30, 71, 0.07);
+    }
+    .pp-input {
+        min-height: 48px;
+        padding: 0.65rem 0.95rem;
+        font-size: 0.95rem;
+        border-radius: 12px !important;
+        border: 1.5px solid var(--pp-border);
+        background-color: #FAFBFD;
+    }
+    .pp-input:focus {
+        background-color: #ffffff;
+        border-color: var(--pp-orange);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
+    }
+    .pp-pass-box {
+        position: relative;
+    }
+    .pp-pass-box .pp-input {
+        padding-right: 46px;
+    }
+    .pp-eye-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: var(--pp-muted);
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .pp-eye-btn:hover {
+        color: var(--pp-navy);
+        background: rgba(6, 30, 71, 0.05);
+    }
+    @media (max-width: 575.98px) {
+        .pp-auth-card { padding: 1.5rem 1.25rem; border-radius: 18px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pp-auth-wrap">
+    <div class="container" style="max-width: 470px;">
+        <div class="pp-auth-card">
+            <div class="text-center mb-4">
+                <span class="pp-lrd-pill mb-2"><i class="bi bi-person-plus-fill"></i> ફ્રી રજીસ્ટ્રેશન</span>
+                <h1 class="h4 fw-bold mb-1" style="color: var(--pp-navy);">નવું એકાઉન્ટ બનાવો</h1>
+                <p class="small text-muted mb-0">મિશન ખાખી — LRD મોક ટેસ્ટ અને પ્રેક્ટિસ શરૂ કરો.</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger border-0 rounded-3 py-2 px-3 small mb-3">
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                        {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold mb-1" style="color: var(--pp-navy);">{{ form.full_name.label }}</label>
+                    {{ form.full_name }}
+                    {% for err in form.full_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold mb-1" style="color: var(--pp-navy);">{{ form.username.label }}</label>
+                    {{ form.username }}
+                    {% for err in form.username.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold mb-1" style="color: var(--pp-navy);">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold mb-1" style="color: var(--pp-navy);">{{ form.password1.label }}</label>
+                    <div class="pp-pass-box">
+                        {{ form.password1 }}
+                        <button type="button" class="pp-eye-btn" data-toggle-pass="id_password1" aria-label="Show Password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    {% for err in form.password1.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold mb-1" style="color: var(--pp-navy);">{{ form.password2.label }}</label>
+                    <div class="pp-pass-box">
+                        {{ form.password2 }}
+                        <button type="button" class="pp-eye-btn" data-toggle-pass="id_password2" aria-label="Show Password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    {% for err in form.password2.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-pp-primary w-100 py-2 mt-2 mb-3" style="min-height: 48px;">
+                    <i class="bi bi-check-circle-fill me-1"></i> એકાઉન્ટ બનાવો
+                </button>
+            </form>
+
+            <div class="text-center small text-muted pt-3 border-top">
+                પહેલેથી એકાઉન્ટ છે?
+                <a href="{% url 'accounts:login' %}" class="fw-bold text-decoration-none ms-1" style="color: var(--pp-navy);">લોગિન કરો</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.getAttribute('data-toggle-pass'));
+        if (!input) return;
+        const isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        btn.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,127 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ exam.name_gu }} — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <!-- Breadcrumb & Header -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none" data-gu="હોમ" data-en="Home">હોમ</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'exams:list' %}" class="text-decoration-none" data-gu="બધી પરીક્ષાઓ" data-en="All Exams">બધી પરીક્ષાઓ</a></li>
+                <li class="breadcrumb-item active">{{ exam.name_gu }}</li>
+            </ol>
+        </nav>
+
+        <div class="pp-card mb-4" style="background: linear-gradient(135deg, #061E47 0%, #0D2D66 100%); color: #fff; border: none;">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <span class="badge mb-2" style="background: rgba(255,158,0,0.2); color: #FF9E00;">{{ exam.conducting_body|default:"ગુજરાત સરકાર" }}</span>
+                    <h1 class="h2 fw-bold mb-1">{{ exam.name_gu }}</h1>
+                    <p class="mb-0 text-light opacity-75 small">{{ exam.description_gu }}</p>
+                </div>
+                {% if exam.official_website %}
+                <a href="{{ exam.official_website }}" target="_blank" rel="noopener" class="btn btn-pp-primary text-nowrap">
+                    <span data-gu="અધિકૃત વેબસાઈટ" data-en="Official Website">અધિકૃત વેબસાઈટ</span> <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Configurable Exam Pattern Table -->
+        <div class="pp-card mb-4">
+            <h2 class="h5 fw-bold mb-3" style="color: var(--pp-navy);">
+                <i class="bi bi-sliders me-2 text-warning"></i>
+                <span data-gu="પરીક્ષા પેટર્ન અને માર્કિંગ નિયમો" data-en="Exam Pattern & Marking Rules">પરીક્ષા પેટર્ન અને માર્કિંગ નિયમો</span>
+            </h2>
+            {% if patterns %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th data-gu="તબક્કો" data-en="Stage">તબક્કો</th>
+                            <th data-gu="કુલ પ્રશ્નો" data-en="Total Qs">કુલ પ્રશ્નો</th>
+                            <th data-gu="કુલ ગુણ" data-en="Total Marks">કુલ ગુણ</th>
+                            <th data-gu="સમય" data-en="Duration">સમય</th>
+                            <th data-gu="નેગેટિવ માર્કિંગ" data-en="Negative Marking">નેગેટિવ માર્કિંગ</th>
+                            <th data-gu="લાયકાત (%)" data-en="Passing %">લાયકાત (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in patterns %}
+                        <tr>
+                            <td class="fw-semibold">{{ p.stage_name_gu }}</td>
+                            <td>{{ p.total_questions }}</td>
+                            <td>{{ p.total_marks }}</td>
+                            <td>{{ p.duration_minutes }} <span data-gu="મિનિટ" data-en="mins">મિનિટ</span></td>
+                            <td>
+                                {% if p.negative_marking_enabled %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger">-{{ p.negative_marks_per_wrong }} / ખોટો જવાબ</span>
+                                {% else %}
+                                    <span class="badge bg-success bg-opacity-10 text-success">નેગેટિવ માર્કિંગ નથી</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ p.passing_percentage }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">આ પરીક્ષા માટે પેટર્ન હજુ અપડેટ કરવાની બાકી છે.</p>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            <!-- Official Syllabus -->
+            <div class="col-lg-5">
+                <div class="pp-card h-100">
+                    <h2 class="h5 fw-bold mb-3" style="color: var(--pp-navy);">
+                        <i class="bi bi-journal-bookmark me-2 text-warning"></i>
+                        <span data-gu="અધિકૃત અભ્યાસક્રમ" data-en="Official Syllabus">અધિકૃત અભ્યાસક્રમ</span>
+                    </h2>
+                    <div class="small text-muted" style="white-space: pre-line;">{{ exam.official_syllabus_gu|default:"અભ્યાસક્રમ ટૂંક સમયમાં અપડેટ કરવામાં આવશે." }}</div>
+                </div>
+            </div>
+
+            <!-- Subjects & Topics -->
+            <div class="col-lg-7">
+                <div class="pp-card h-100">
+                    <h2 class="h5 fw-bold mb-3" style="color: var(--pp-navy);">
+                        <i class="bi bi-grid-1x2 me-2 text-warning"></i>
+                        <span data-gu="વિષયો અને ટોપિક્સ" data-en="Subjects & Topics">વિષયો અને ટોપિક્સ</span>
+                    </h2>
+                    {% if subjects %}
+                    <div class="accordion accordion-flush" id="subjectsAccordion">
+                        {% for sub in subjects %}
+                        <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed fw-semibold py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#sub-{{ sub.id }}">
+                                    <i class="bi {{ sub.icon_class|default:'bi-book' }} me-2 text-warning"></i>
+                                    {{ sub.name_gu }}
+                                    <span class="ms-2 badge bg-light text-dark">{{ sub.topics.count }} ટોપિક્સ</span>
+                                </button>
+                            </h3>
+                            <div id="sub-{{ sub.id }}" class="accordion-collapse collapse" data-bs-parent="#subjectsAccordion">
+                                <div class="accordion-body py-2 px-3 bg-light">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% for topic in sub.topics.all %}
+                                            <span class="badge bg-white text-dark border py-2 px-3">{{ topic.name_gu }}</span>
+                                        {% empty %}
+                                            <span class="small text-muted">ટોપિક્સ ટૂંક સમયમાં ઉમેરવામાં આવશે.</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">આ પરીક્ષા માટે હજુ વિષયો ઉમેરવામાં આવ્યા નથી.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

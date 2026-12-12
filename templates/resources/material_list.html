@@ -1,0 +1,66 @@
+﻿{% extends 'base.html' %}
+{% block title %}નોટ્સ અને અભ્યાસ સામગ્રી — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <div class="mb-4">
+            <h1 class="pp-section-title" data-gu="નોટ્સ અને અભ્યાસ સામગ્રી" data-en="Study Notes & Materials">નોટ્સ અને અભ્યાસ સામગ્રી</h1>
+            <p class="pp-section-desc mb-0" data-gu="વિષયવાર શોર્ટ નોટ્સ, સૂત્રોની શીટ, રિવિઝન PDF અને અભ્યાસક્રમ." data-en="Subject-wise short notes, formula sheets, revision PDFs, and syllabus.">વિષયવાર શોર્ટ નોટ્સ, સૂત્રોની શીટ, રિવિઝન PDF અને અભ્યાસક્રમ.</p>
+        </div>
+
+        <div class="pp-scroll-pills mb-3">
+            <a href="{% url 'resources:material_list' %}" class="btn btn-sm {% if not filters.category %}btn-pp-navy{% else %}btn-pp-outline{% endif %} py-1 px-3 text-nowrap">બધું</a>
+            {% for val, label in categories %}
+                <a href="?category={{ val }}" class="btn btn-sm {% if filters.category == val %}btn-pp-primary{% else %}btn-pp-outline{% endif %} py-1 px-3 text-nowrap">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <form method="get" class="pp-card p-3 mb-4">
+            <input type="hidden" name="category" value="{{ filters.category }}">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="નોટ્સ અથવા ટોપિક શોધો...">
+                </div>
+                <div class="col-md-4">
+                    <select name="subject" class="form-select">
+                        <option value="">બધા વિષયો</option>
+                        {% for s in subjects %}
+                            <option value="{{ s.slug }}" {% if filters.subject == s.slug %}selected{% endif %}>{{ s.name_gu }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-pp-primary w-100 py-2">શોધો</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-3">
+            {% for item in page_obj %}
+            <div class="col-md-6 col-lg-4">
+                <div class="pp-card d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                            <span class="pp-exam-badge">{{ item.get_category_display }}</span>
+                            {% if item.published_date %}<span class="small text-muted">{{ item.published_date|date:"d M Y" }}</span>{% endif %}
+                        </div>
+                        <h2 class="h6 fw-bold mb-2" style="color: var(--pp-navy); line-height: 1.5;">{{ item.title_gu }}</h2>
+                        {% if item.subject %}<div class="small text-muted mb-3"><i class="bi bi-book text-warning me-1"></i>{{ item.subject.name_gu }}</div>{% endif %}
+                    </div>
+                    <a href="{% url 'resources:material_detail' item.pk %}" class="btn btn-pp-navy w-100 py-2 small">
+                        <i class="bi bi-file-earmark-text me-1"></i>વાંચો / PDF જુઓ
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="pp-card text-center py-5">
+                    <p class="text-muted mb-0">આ ફિલ્ટર મુજબ કોઈ અભ્યાસ સામગ્રી મળી નથી.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

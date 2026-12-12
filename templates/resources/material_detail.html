@@ -1,0 +1,112 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ material.title_gu }} — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">હોમ</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'resources:material_list' %}" class="text-decoration-none">અભ્યાસ સામગ્રી</a></li>
+                <li class="breadcrumb-item active">{{ material.title_gu|truncatechars:40 }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="pp-card mb-3">
+                    <span class="pp-exam-badge mb-2 d-inline-block">{{ material.get_category_display }}</span>
+                    <h1 class="h5 fw-bold mb-2" style="color: var(--pp-navy);">{{ material.title_gu }}</h1>
+                    {% if material.description_gu %}
+                        <p class="small text-muted mb-3">{{ material.description_gu }}</p>
+                    {% endif %}
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-3">
+                        {% if material.subject %}<li><strong>વિષય:</strong> {{ material.subject.name_gu }}</li>{% endif %}
+                        {% if material.source_name %}<li><strong>સ્રોત:</strong> {{ material.source_name }}</li>{% endif %}
+                        {% if material.published_date %}<li><strong>પ્રકાશન તારીખ:</strong> {{ material.published_date|date:"d M Y" }}</li>{% endif %}
+                    </ul>
+
+                    {% if pdf_url and material.allow_download %}
+                        <a href="{{ pdf_url }}" download class="btn btn-pp-primary w-100 py-2 small">
+                            <i class="bi bi-download me-1"></i> <span data-gu="PDF ડાઉનલોડ કરો" data-en="Download PDF">PDF ડાઉનલોડ કરો</span>
+                        </a>
+                    {% endif %}
+                </div>
+
+                {% if related_materials %}
+                <div class="pp-card">
+                    <h2 class="h6 fw-bold mb-3" style="color: var(--pp-navy);">અન્ય સંબંધિત સામગ્રી</h2>
+                    {% for rm in related_materials %}
+                        <a href="{% url 'resources:material_detail' rm.pk %}" class="d-block text-decoration-none py-2 border-bottom">
+                            <div class="small fw-bold" style="color: var(--pp-navy);">{{ rm.title_gu }}</div>
+                            <div class="small text-muted">{{ rm.get_category_display }}</div>
+                        </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-8">
+                <div class="pp-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 fw-bold mb-0" style="color: var(--pp-navy);"><i class="bi bi-file-earmark-pdf text-warning me-1"></i> ઓનલાઈન PDF રીડર (PDF.js)</h2>
+                        {% if material.pdf_file %}
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" id="prevPage" class="btn btn-sm btn-outline-secondary">પાછળ</button>
+                            <span class="small fw-semibold">પેજ <span id="pageNum">1</span> / <span id="pageCount">-</span></span>
+                            <button type="button" id="nextPage" class="btn btn-sm btn-outline-secondary">આગળ</button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if material.pdf_file %}
+                        <div class="border rounded-3 bg-light text-center p-2 overflow-auto">
+                            <canvas id="pdfCanvas" style="max-width: 100%; height: auto;"></canvas>
+                        </div>
+                    {% elif material.external_url %}
+                        <div class="text-center py-5 bg-light rounded-3">
+                            <a href="{{ material.external_url }}" target="_blank" rel="noopener" class="btn btn-pp-primary">નવા ટેબમાં સામગ્રી ખોલો</a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 bg-light rounded-3">
+                            <p class="small text-muted mb-0">આ એન્ટ્રી માટે PDF ફાઇલ ઉપલબ્ધ નથી.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if material.pdf_file %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const url = "{{ material.pdf_file.url }}";
+let pdfDoc = null, pageNum = 1;
+const canvas = document.getElementById('pdfCanvas');
+const ctx = canvas.getContext('2d');
+
+function renderPage(num) {
+    pdfDoc.getPage(num).then(page => {
+        const viewport = page.getViewport({ scale: 1.35 });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+        page.render({ canvasContext: ctx, viewport: viewport });
+        document.getElementById('pageNum').textContent = num;
+    });
+}
+
+pdfjsLib.getDocument(url).promise.then(doc => {
+    pdfDoc = doc;
+    document.getElementById('pageCount').textContent = doc.numPages;
+    renderPage(pageNum);
+});
+
+document.getElementById('prevPage').addEventListener('click', () => { if (pageNum > 1) { pageNum--; renderPage(pageNum); } });
+document.getElementById('nextPage').addEventListener('click', () => { if (pdfDoc && pageNum < pdfDoc.numPages) { pageNum++; renderPage(pageNum); } });
+</script>
+{% endif %}
+{% endblock %}

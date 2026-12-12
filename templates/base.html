@@ -1,0 +1,489 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}PARIKSHA PRO — Gujarat Police LRD{% endblock %}</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json?v=3">
+    <link rel="icon" type="image/png" href="/static/images/icon-192.png?v=3">
+    <meta name="theme-color" content="#061E47">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="{% static 'images/icon-192.png' %}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Original PARIKSHA PRO CSS -->
+    <link rel="stylesheet" href="{% static 'css/pariksha_pro.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mobile_pro.css' %}">
+
+    <style>
+        /* Exact PARIKSHA PRO Wordmark */
+        .pp-wordmark-sub {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: #64748B;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 2px;
+        }
+        .pp-wordmark-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #FF6B00;
+            display: inline-block;
+        }
+        .pp-wordmark-pro {
+            padding: 3px 8px;
+            border-radius: 7px;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.28);
+        }
+        /* Download App Button */
+        .pp-app-dl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(6, 30, 71, 0.06);
+            color: #061E47;
+            border: 1px solid rgba(6, 30, 71, 0.12);
+            border-radius: 50px;
+            padding: 5px 12px 5px 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .pp-app-dl-btn:hover {
+            background: #061E47;
+            color: #ffffff;
+            border-color: #061E47;
+        }
+        .pp-app-dl-btn img {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+        /* Attractive Rich Footer */
+        .pp-rich-footer {
+            background: linear-gradient(180deg, #061E47 0%, #03112B 100%);
+            color: #CBD5E1;
+            padding: 3.5rem 0 1.75rem;
+            margin-top: 4rem;
+            border-top: 3px solid #FF6B00;
+        }
+        .pp-footer-heading {
+            color: #FFFFFF;
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+        .pp-footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .pp-footer-links a {
+            color: #94A3B8;
+            text-decoration: none;
+            font-size: 0.88rem;
+            transition: color 0.18s ease, transform 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pp-footer-links a:hover {
+            color: #FF9E00;
+            transform: translateX(3px);
+        }
+        .pp-footer-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 107, 0, 0.12);
+            border: 1px solid rgba(255, 107, 0, 0.35);
+            color: #FFB067;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 50px;
+        }
+        .pp-footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
+            margin-top: 2.5rem;
+            padding-top: 1.25rem;
+            font-size: 0.82rem;
+            color: #94A3B8;
+        }
+
+        /* Mobile Bottom Navigation & Responsiveness */
+        .pp-mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid #E2E8F0;
+            z-index: 1055;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 16px rgba(6, 30, 71, 0.06);
+        }
+        .pp-mobile-nav a {
+            text-decoration: none;
+            color: #64748B;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            min-width: 60px;
+        }
+        .pp-mobile-nav a i { font-size: 19px; line-height: 1.1; }
+        .pp-mobile-nav a:hover, .pp-mobile-nav a:active { color: #FF6B00; }
+
+        @media (max-width: 991.98px) {
+            body {
+                padding-top: 66px !important;
+                padding-bottom: 72px !important;
+            }
+            .pp-navbar, .pp-navbar .container {
+                min-height: 64px !important;
+            }
+            .pp-navbar .navbar-collapse {
+                background: #FFFFFF;
+                border-top: 1px solid #E6ECF4;
+                padding: 12px 4px 16px;
+                margin-top: 8px;
+                border-radius: 0 0 16px 16px;
+            }
+            .pp-nav-link {
+                padding: 10px 12px !important;
+                border-radius: 10px;
+            }
+            .pp-rich-footer {
+                padding: 2.5rem 0 2rem;
+                margin-top: 2.5rem;
+            }
+        }
+        @media (max-width: 575.98px) {
+            .pp-wordmark-main { font-size: 1.15rem !important; }
+            .pp-wordmark-pro { font-size: 0.68rem !important; padding: 2px 6px !important; }
+            .pp-wordmark-sub { font-size: 0.54rem !important; letter-spacing: 0.1em; gap: 4px; }
+            .pp-app-dl-btn { padding: 4px 9px 4px 5px; font-size: 0.74rem; }
+            .pp-app-dl-btn img { width: 19px; height: 19px; }
+            .pp-hero { padding-top: 1.5rem !important; padding-bottom: 1.75rem !important; }
+            .pp-hero-title { font-size: 1.75rem !important; line-height: 1.25 !important; }
+            .pp-hero-actions .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+
+    <!-- Google Analytics 4 (Replace G-XXXXXXXXXX with your real Measurement ID) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+    </script>
+
+</head>
+<body>
+
+    <!-- Navbar (100% English) -->
+    <nav class="navbar navbar-expand-lg pp-navbar">
+        <div class="container">
+            <a class="pp-wordmark" href="{% url 'home' %}">
+                <span class="pp-wordmark-row">
+                    <span class="pp-wordmark-main">PARIKSHA</span>
+                    <span class="pp-wordmark-pro">PRO</span>
+                </span>
+                <span class="pp-wordmark-sub">
+                    PREPARE <span class="pp-wordmark-dot"></span> PRACTICE <span class="pp-wordmark-dot"></span> PASS
+                </span>
+            </a>
+
+            <div class="d-flex align-items-center gap-2 d-lg-none">
+                <button type="button" class="pp-app-dl-btn js-pp-install" title="Download App">
+                    <img src="{% static 'images/icon-192.png' %}" alt="App">
+                    <span>App</span>
+                </button>
+                <button class="pp-nav-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ppNavbar" aria-label="Menu">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="ppNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                    <li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'mocktests:list' %}">Mock Tests</a></li>
+                    <li class="nav-item"><a class="nav-link pp-nav-link" href="/questions/">Practice</a></li>
+                    <li class="nav-item"><a class="nav-link pp-nav-link" href="/resources/papers/">Old Papers</a></li>
+                    <li class="nav-item"><a class="nav-link pp-nav-link" href="/#leaderboard"><i class="bi bi-trophy-fill text-warning me-1"></i>Leaderboard</a></li>
+                    <li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'lrd_guide' %}">LRD Guide</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                    <button type="button" class="pp-app-dl-btn d-none d-lg-inline-flex js-pp-install" title="Install PARIKSHA PRO App">
+                        <img src="{% static 'images/icon-192.png' %}" alt="App">
+                        <span>Get App</span>
+                        <i class="bi bi-download"></i>
+                    </button>
+
+                    {% if user.is_authenticated %}
+                    <div class="dropdown w-100 w-lg-auto">
+                        <button class="btn btn-sm fw-bold dropdown-toggle rounded-pill px-3 py-2 w-100 w-lg-auto" type="button" data-bs-toggle="dropdown" style="background: rgba(6,30,71,0.08); color: var(--pp-navy);">
+                            <i class="bi bi-person-circle me-1"></i>{{ user.first_name|default:user.username }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+                            <li><a class="dropdown-item py-2 small fw-semibold" href="{% url 'accounts:dashboard' %}"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</a></li>
+                            <li><a class="dropdown-item py-2 small fw-semibold" href="{% url 'accounts:profile' %}"><i class="bi bi-person-gear me-2 text-secondary"></i>My Profile</a></li>
+                            {% if user.is_superuser or user.is_staff %}
+                            <li><a class="dropdown-item py-2 small fw-semibold" href="/admin/"><i class="bi bi-shield-lock me-2 text-warning"></i>Admin Panel</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 small fw-bold text-danger" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-pp-outline rounded-pill px-3 py-2 fw-semibold flex-grow-1 flex-lg-grow-0 text-center">Login</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-sm btn-pp-primary rounded-pill px-3 py-2 fw-semibold flex-grow-1 flex-lg-grow-0 text-center">Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show rounded-3 border-0 shadow-sm small mb-2" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Attractive Rich Footer -->
+    <footer class="pp-rich-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="mb-2">
+                        <span class="pp-wordmark-row">
+                            <span class="pp-wordmark-main text-white">PARIKSHA</span>
+                            <span class="pp-wordmark-pro">PRO</span>
+                        </span>
+                    </div>
+                    <p class="small text-white-50 mb-3" style="max-width: 300px;">
+                        ગુજરાત પોલીસ કોન્સ્ટેબલ (LRD) પરીક્ષા માટે અસલ OMR પેટર્નના મોક ટેસ્ટ, જૂના પેપર્સ અને સ્માર્ટ પ્રેક્ટિસ પ્લેટફોર્મ.
+                    </p>
+                    <span class="pp-footer-badge">
+                        <i class="bi bi-shield-fill-check"></i> Mission Khaki • Gujarat Police LRD
+                    </span>
+                </div>
+
+                <div class="col-lg-2 col-6">
+                    <div class="pp-footer-heading">Exam Prep</div>
+                    <ul class="pp-footer-links">
+                        <li><a href="{% url 'mocktests:list' %}"><i class="bi bi-chevron-right small"></i> Mock Tests</a></li>
+                        <li><a href="/questions/"><i class="bi bi-chevron-right small"></i> Practice MCQs</a></li>
+                        <li><a href="/resources/papers/"><i class="bi bi-chevron-right small"></i> Old Papers</a></li>
+                        <li><a href="{% url 'lrd_guide' %}"><i class="bi bi-chevron-right small"></i> LRD Guide</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <div class="pp-footer-heading">Student Portal</div>
+                    <ul class="pp-footer-links">
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'accounts:dashboard' %}"><i class="bi bi-chevron-right small"></i> My Dashboard</a></li>
+                        <li><a href="{% url 'accounts:profile' %}"><i class="bi bi-chevron-right small"></i> Profile Settings</a></li>
+                        <li><a href="{% url 'accounts:logout' %}"><i class="bi bi-chevron-right small"></i> Logout</a></li>
+                        {% else %}
+                        <li><a href="{% url 'accounts:login' %}"><i class="bi bi-chevron-right small"></i> Student Login</a></li>
+                        <li><a href="{% url 'accounts:register' %}"><i class="bi bi-chevron-right small"></i> Create Free Account</a></li>
+                        <li><a href="{% url 'accounts:password_reset' %}"><i class="bi bi-chevron-right small"></i> Forgot Password</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="pp-footer-heading">Mobile App</div>
+                    <p class="small text-white-50 mb-3">બ્રાઉઝર વગર સીધું ફોનમાં ફુલ-સ્ક્રીન એપ તરીકે વાપરો.</p>
+                    <button type="button" class="btn btn-pp-primary btn-sm rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2 js-pp-install">
+                        <img src="{% static 'images/icon-192.png' %}" alt="App" width="20" height="20" style="border-radius: 5px;">
+                        <span>Download PARIKSHA PRO App</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pp-footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <div>© 2026 <strong>PARIKSHA PRO</strong>. All rights reserved.</div>
+                <div>PREPARE • PRACTICE • PASS</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="pp-mobile-nav d-lg-none">
+        <a href="{% url 'home' %}"><i class="bi bi-house-door"></i><span>Home</span></a>
+        <a href="{% url 'mocktests:list' %}"><i class="bi bi-journal-check"></i><span>Tests</span></a>
+        <a href="/questions/"><i class="bi bi-lightning-charge"></i><span>Practice</span></a>
+        <a href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}"><i class="bi bi-person"></i><span>{% if user.is_authenticated %}Profile{% else %}Login{% endif %}</span></a>
+    </div>
+
+    <!-- Login Required Popup Modal (For Locked Mock Tests) -->
+    {% if not user.is_authenticated %}
+    <div class="modal fade" id="ppLoginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header border-0 pb-0 justify-content-end">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center px-4 pb-4 pt-1">
+                    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 58px; height: 58px; border-radius: 16px; background: rgba(255, 107, 0, 0.12); color: #FF6B00; font-size: 1.6rem;">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" style="color: #061E47;">Login Required</h5>
+                    <p class="small text-muted mb-4">
+                        આ મોક ટેસ્ટ અનલોક કરવા અને તમારો સ્કોર સેવ કરવા માટે કૃપા કરીને પહેલા <strong>Login</strong> અથવા <strong>Free Sign Up</strong> કરો.
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a id="ppModalLoginLink" href="{% url 'accounts:login' %}" class="btn btn-pp-primary rounded-pill py-2 fw-bold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Login Now
+                        </a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-pp-outline rounded-pill py-2 fw-bold">
+                            Create Free Account
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/lang.js' %}"></script>
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+    }
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+    });
+
+    document.querySelectorAll('.js-pp-install').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+            } else {
+                alert("App install કરવા માટે બ્રાઉઝરના મેનુ (⋮ અથવા Share) માં જઈને 'Add to Home screen' અથવા 'Install App' પર ક્લિક કરો.");
+            }
+        });
+    });
+
+    // Show Login Popup when guest clicks any locked Mock Test (except 1st free trial test)
+    const loginModalEl = document.getElementById('ppLoginModal');
+    if (loginModalEl) {
+        const loginModal = new bootstrap.Modal(loginModalEl);
+        const loginLink = document.getElementById('ppModalLoginLink');
+        document.addEventListener('click', (e) => {
+            const a = e.target.closest('a[href*="/mocktests/"]');
+            if (!a) return;
+            const href = a.getAttribute('href') || '';
+            // Allow mocktests list page and 1st free test
+            if (href === '/mocktests/' || href.includes('lrd-full-length-200-test-1')) return;
+            if (href.includes('/start/') || /^\/mocktests\/[^\/]+\/?$/.test(href)) {
+                e.preventDefault();
+                if (loginLink) loginLink.href = "{% url 'accounts:login' %}?next=" + encodeURIComponent(href);
+                loginModal.show();
+            }
+        });
+    }
+    </script>
+    
+    <!-- PWA Install Counter (Tracks Installs in Google Analytics) -->
+    <script>
+    window.addEventListener('appinstalled', () => {
+        if (typeof gtag === 'function') {
+            gtag('event', 'pwa_install', {
+                event_category: 'engagement',
+                event_label: 'PARIKSHA PRO Installed'
+            });
+        }
+    });
+
+    document.querySelectorAll('.js-pp-install').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (typeof gtag === 'function') {
+                gtag('event', 'pwa_install_click', {
+                    event_category: 'engagement',
+                    event_label: 'Get App Button Clicked'
+                });
+            }
+        });
+    });
+    </script>
+
+    
+    <script>
+    // Highlight active tab in mobile bottom navigation
+    (function() {
+        const path = window.location.pathname;
+        document.querySelectorAll('.pp-mobile-nav a').forEach((a) => {
+            const href = a.getAttribute('href');
+            if ((href === '/' && path === '/') || (href !== '/' && path.startsWith(href))) {
+                a.classList.add('active');
+            }
+        });
+    })();
+    </script>
+
+    
+    <script>
+    if (/\/mocktests\/.*\/(take|attempt|start)\//.test(window.location.pathname)) {
+        document.body.classList.add('pp-in-exam');
+    }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

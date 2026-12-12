@@ -1,0 +1,96 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ video.title_gu }} — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">હોમ</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'resources:video_list' %}" class="text-decoration-none">વિડિયો લેકચર</a></li>
+                <li class="breadcrumb-item active">{{ video.title_gu|truncatechars:40 }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="pp-card p-3 mb-3">
+                    {% if video.embed_allowed and video.youtube_video_id and "DEMO" not in video.youtube_video_id %}
+                        <div class="ratio ratio-16x9 rounded-3 overflow-hidden bg-dark">
+                            <iframe
+                                src="https://www.youtube-nocookie.com/embed/{{ video.youtube_video_id }}"
+                                title="{{ video.title_gu }}"
+                                allowfullscreen
+                                referrerpolicy="strict-origin-when-cross-origin">
+                            </iframe>
+                        </div>
+                    {% else %}
+                        <div class="rounded-3 p-5 text-center text-white" style="background: linear-gradient(135deg, #061E47, #0D2D66);">
+                            <i class="bi bi-youtube fs-1 text-warning"></i>
+                            <h2 class="h5 fw-bold mt-2">{{ video.title_gu }}</h2>
+                            <p class="small opacity-75 mb-3">
+                                {% if "DEMO" in video.youtube_video_id %}
+                                    આ ડેમો વિડિયો એન્ટ્રી છે. Admin Panel માં અસલી YouTube Video ID ઉમેરતા જ અહીં ઓફિશિયલ YouTube પ્લેયર ચાલુ થઈ જશે.
+                                {% else %}
+                                    આ વિડિયો માટે એમ્બેડિંગ બંધ છે. તમે સીધા YouTube પર જોઈ શકો છો.
+                                {% endif %}
+                            </p>
+                            <a href="{{ video.youtube_url }}" target="_blank" rel="noopener" class="btn btn-pp-primary py-2 px-4 small">
+                                YouTube પર ખોલો <i class="bi bi-box-arrow-up-right ms-1"></i>
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                            <div>
+                                <span class="pp-exam-badge mb-2 d-inline-block">{{ video.subject.name_gu }}</span>
+                                <h1 class="h5 fw-bold mb-1" style="color: var(--pp-navy);">{{ video.title_gu }}</h1>
+                                <div class="small text-muted"><i class="bi bi-youtube text-danger me-1"></i>{{ video.channel_name }} • {{ video.language }}</div>
+                            </div>
+
+                            {% if user.is_authenticated %}
+                            <div class="d-flex gap-2">
+                                <form method="post" action="{% url 'resources:toggle_video_bookmark' video.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm {% if bookmark %}btn-warning{% else %}btn-outline-secondary{% endif %}">
+                                        <i class="bi {% if bookmark %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>
+                                        {% if bookmark %}સેવ કરેલ{% else %}સેવ કરો{% endif %}
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'resources:toggle_video_completed' video.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm {% if bookmark.video_completed %}btn-success{% else %}btn-outline-success{% endif %}">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        {% if bookmark.video_completed %}પૂર્ણ થયેલ ✓{% else %}પૂર્ણ માર્ક કરો{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if video.description_gu %}
+                            <p class="small text-muted mt-3 mb-0 pt-3 border-top">{{ video.description_gu }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Videos -->
+            <div class="col-lg-4">
+                <div class="pp-card">
+                    <h2 class="h6 fw-bold mb-3" style="color: var(--pp-navy);">સંબંધિત વિડિયો લેકચર</h2>
+                    {% for rv in related_videos %}
+                    <a href="{% url 'resources:video_detail' rv.pk %}" class="d-block text-decoration-none py-2 border-bottom">
+                        <div class="small fw-bold" style="color: var(--pp-navy);">{{ rv.title_gu }}</div>
+                        <div class="small text-muted">{{ rv.channel_name }}</div>
+                    </a>
+                    {% empty %}
+                    <p class="small text-muted mb-0">અન્ય સંબંધિત વિડિયો ઉપલબ્ધ નથી.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

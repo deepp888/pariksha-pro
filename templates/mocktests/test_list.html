@@ -1,0 +1,359 @@
+﻿{% extends 'base.html' %}
+{% block title %}ઓનલાઈન મોક ટેસ્ટ — PARIKSHA PRO{% endblock %}
+
+{% block extra_css %}
+<style>
+    .mt-search-wrap {
+        position: relative;
+        max-width: 440px;
+    }
+    .mt-search-wrap i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--pp-muted);
+    }
+    .mt-search-input {
+        padding: 0.7rem 1rem 0.7rem 2.6rem;
+        border-radius: 999px;
+        border: 1.5px solid var(--pp-border);
+        background: #ffffff;
+        width: 100%;
+        font-size: 0.94rem;
+    }
+    .mt-search-input:focus {
+        outline: none;
+        border-color: var(--pp-orange);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
+    }
+    .mt-cat-btn {
+        border: 1.5px solid var(--pp-border);
+        background: #ffffff;
+        color: var(--pp-navy);
+        border-radius: 999px;
+        padding: 0.5rem 1.15rem;
+        font-size: 0.88rem;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: all 0.16s ease;
+    }
+    .mt-cat-btn.active {
+        background: var(--pp-navy);
+        border-color: var(--pp-navy);
+        color: #ffffff;
+    }
+    .mt-sub-chip {
+        border: 1.5px solid var(--pp-border);
+        background: #ffffff;
+        color: var(--pp-muted);
+        border-radius: 999px;
+        padding: 0.38rem 0.95rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: all 0.16s ease;
+    }
+    .mt-sub-chip.active {
+        background: var(--pp-orange-soft);
+        border-color: var(--pp-orange);
+        color: var(--pp-orange);
+    }
+    .mt-card {
+        background: #ffffff;
+        border: 1px solid var(--pp-border);
+        border-radius: 20px;
+        padding: 1.35rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: var(--pp-shadow-sm);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .mt-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--pp-shadow-md);
+        border-color: rgba(255, 107, 0, 0.35);
+    }
+    .mt-icon-tile {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+    .mt-section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--pp-border);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+
+        <!-- Header + Instant Search -->
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+            <div>
+                <h1 class="pp-section-title mb-1" data-gu="મોક ટેસ્ટ સેન્ટર" data-en="Mock Test Hub">મોક ટેસ્ટ સેન્ટર</h1>
+                <p class="pp-section-desc mb-0" data-gu="પરીક્ષાના પ્રકાર અથવા વિષય મુજબ તરત ટેસ્ટ પસંદ કરો." data-en="Pick your test instantly by exam format or subject.">
+                    પરીક્ષાના પ્રકાર અથવા વિષય મુજબ તરત ટેસ્ટ પસંદ કરો.
+                </p>
+            </div>
+            <div class="mt-search-wrap w-100">
+                <i class="bi bi-search"></i>
+                <input type="text" id="testSearchInput" class="mt-search-input" placeholder="ટેસ્ટ અથવા વિષય શોધો (દા.ત. ગણિત, બંધારણ, ૨૦૦)...">
+            </div>
+        </div>
+
+        <!-- Level 1: Primary Format Tabs (Horizontal Scroll on Mobile) -->
+        <div class="pp-scroll-pills mb-3" id="catTabs">
+            <button type="button" class="mt-cat-btn active" data-cat="all">બધી ટેસ્ટ ({{ total_tests }})</button>
+            <button type="button" class="mt-cat-btn" data-cat="full"><i class="bi bi-trophy me-1"></i>ફુલ લેન્થ ૨૦૦ ગુણ ({{ full_tests|length }})</button>
+            <button type="button" class="mt-cat-btn" data-cat="parts"><i class="bi bi-layers me-1"></i>ભાગ A & B ({{ part_tests|length }})</button>
+            <button type="button" class="mt-cat-btn" data-cat="subject"><i class="bi bi-grid me-1"></i>વિષયવાર ({{ subject_tests|length }})</button>
+        </div>
+
+        <!-- Level 2: Subject Quick Filter Chips -->
+        <div class="pp-scroll-pills mb-4" id="subjectChips">
+            <button type="button" class="mt-sub-chip active" data-sub="">બધા વિષયો</button>
+            {% for s in subjects %}
+                <button type="button" class="mt-sub-chip" data-sub="{{ s.slug }}">{{ s.name_gu }}</button>
+            {% endfor %}
+        </div>
+
+        <!-- SECTION 1: Full Length 200 Marks -->
+        {% if full_tests %}
+        <div class="mt-group-section mb-5" data-group="full">
+            <div class="mt-section-head">
+                <h2 class="h5 fw-bold mb-0" style="color: var(--pp-navy);">
+                    <i class="bi bi-trophy-fill text-warning me-2"></i>સંપૂર્ણ ફુલ-લેન્થ મોક ટેસ્ટ (૨૦૦ ગુણ • ૩ કલાક)
+                </h2>
+                <span class="small text-muted">ભાગ A + ભાગ B</span>
+            </div>
+            <div class="row g-3">
+                {% for test in full_tests %}
+                <div class="col-md-6 col-lg-4 mt-item" data-cat="full" data-sub="" data-title="{{ test.title_gu|lower }} full 200">
+                    <div class="mt-card" style="border-top: 3px solid var(--pp-orange);">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div class="mt-icon-tile" style="background: {{ test.ui_bg }}; color: {{ test.ui_color }};">
+                                    <i class="bi {{ test.ui_icon }}"></i>
+                                </div>
+                                {% if test.user_stat %}
+                                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3 py-1">શ્રેષ્ઠ: {{ test.user_stat.best_pct }}% ✓</span>
+                                {% else %}
+                                    {% if test.is_free_trial %}<span class="badge rounded-pill bg-success text-white px-3 py-1">ફ્રી ટ્રાયલ • લોગિન વગર</span>{% else %}<span class="pp-exam-badge">૨૦૦ ગુણ</span>{% endif %}
+                                {% endif %}
+                            </div>
+                            <h3 class="h6 fw-bold mb-3" style="color: var(--pp-navy); line-height: 1.5;">{{ test.title_gu }}</h3>
+                            <div class="d-flex flex-wrap gap-3 small text-muted mb-3 pt-2 border-top">
+                                <span><i class="bi bi-list-ol text-warning me-1"></i>{{ test.q_count }} પ્રશ્નો</span>
+                                <span><i class="bi bi-clock text-warning me-1"></i>{{ test.duration_minutes }} મિનિટ</span>
+                                <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-primary w-100 py-2 small">
+                            {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- SECTION 2: Part-A (80) & Part-B (120) -->
+        {% if part_tests %}
+        <div class="mt-group-section mb-5" data-group="parts">
+            <div class="mt-section-head">
+                <h2 class="h5 fw-bold mb-0" style="color: var(--pp-navy);">
+                    <i class="bi bi-layers-fill me-2" style="color: var(--pp-navy);"></i>ભાગ-A (૮૦ ગુણ) અને ભાગ-B (૧૨૦ ગુણ) ટેસ્ટ
+                </h2>
+                <span class="small text-muted">40% ક્વોલિફાઇંગ પ્રેક્ટિસ</span>
+            </div>
+            <div class="row g-3">
+                {% for test in part_tests %}
+                <div class="col-md-6 mt-item" data-cat="parts" data-sub="" data-title="{{ test.title_gu|lower }} part a b 80 120">
+                    <div class="mt-card" style="border-top: 3px solid var(--pp-navy);">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div class="mt-icon-tile" style="background: {{ test.ui_bg }}; color: {{ test.ui_color }};">
+                                    <i class="bi {{ test.ui_icon }}"></i>
+                                </div>
+                                {% if test.user_stat %}
+                                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3 py-1">શ્રેષ્ઠ: {{ test.user_stat.best_pct }}% ✓</span>
+                                {% else %}
+                                    <span class="pp-exam-badge">{{ test.total_marks_int }} ગુણ</span>
+                                {% endif %}
+                            </div>
+                            <h3 class="h6 fw-bold mb-3" style="color: var(--pp-navy); line-height: 1.5;">{{ test.title_gu }}</h3>
+                            <div class="d-flex flex-wrap gap-3 small text-muted mb-3 pt-2 border-top">
+                                <span><i class="bi bi-list-ol text-warning me-1"></i>{{ test.q_count }} પ્રશ્નો</span>
+                                <span><i class="bi bi-clock text-warning me-1"></i>{{ test.duration_minutes }} મિનિટ</span>
+                                <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-navy w-100 py-2 small">
+                            {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- SECTION 3: Subject-Wise Tests -->
+        {% if subject_tests %}
+        <div class="mt-group-section mb-4" data-group="subject">
+            <div class="mt-section-head">
+                <h2 class="h5 fw-bold mb-0" style="color: var(--pp-navy);">
+                    <i class="bi bi-grid-fill text-warning me-2"></i>વિષયવાર સંપૂર્ણ ટેસ્ટ (૫૦ અને ૧૦૦ ગુણ)
+                </h2>
+                <span class="small text-muted">નબળા વિષયને પાક્કો કરો</span>
+            </div>
+            <div class="row g-3">
+                {% for test in subject_tests %}
+                <div class="col-md-6 col-lg-4 mt-item"
+                     data-cat="subject"
+                     data-sub="{{ test.subject.slug|default:'' }}"
+                     data-title="{{ test.title_gu|lower }} {{ test.subject.name_gu|default:''|lower }} {{ test.subject.name_en|default:''|lower }}">
+                    <div class="mt-card">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div class="mt-icon-tile" style="background: {{ test.ui_bg }}; color: {{ test.ui_color }};">
+                                    <i class="bi {{ test.ui_icon }}"></i>
+                                </div>
+                                {% if test.user_stat %}
+                                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3 py-1">શ્રેષ્ઠ: {{ test.user_stat.best_pct }}% ✓</span>
+                                {% else %}
+                                    <span class="badge rounded-pill px-3 py-1" style="background: {{ test.ui_bg }}; color: {{ test.ui_color }};">
+                                        {{ test.subject.name_gu|default:"વિષય ટેસ્ટ" }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <h3 class="h6 fw-bold mb-3" style="color: var(--pp-navy); line-height: 1.5;">{{ test.title_gu }}</h3>
+                            <div class="d-flex flex-wrap gap-3 small text-muted mb-3 pt-2 border-top">
+                                <span><i class="bi bi-list-ol text-warning me-1"></i>{{ test.q_count }} પ્રશ્નો</span>
+                                <span><i class="bi bi-clock text-warning me-1"></i>{{ test.duration_minutes }} મિનિટ</span>
+                                <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-outline w-100 py-2 small">
+                            {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Empty Search State -->
+        <div id="emptyTestState" class="pp-card text-center py-5 d-none">
+            <i class="bi bi-search fs-2 text-muted"></i>
+            <p class="text-muted mt-2 mb-3">આ શોધ મુજબ કોઈ ટેસ્ટ મળી નથી.</p>
+            <button type="button" id="resetTestFilters" class="btn btn-pp-outline py-1 px-4 small">બધી ટેસ્ટ બતાવો</button>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    let activeCat = "{{ initial_cat|escapejs }}" || "all";
+    let activeSub = "{{ initial_subject|escapejs }}" || "";
+    const searchInput = document.getElementById('testSearchInput');
+    const catBtns = document.querySelectorAll('.mt-cat-btn');
+    const subChips = document.querySelectorAll('.mt-sub-chip');
+    const items = document.querySelectorAll('.mt-item');
+    const sections = document.querySelectorAll('.mt-group-section');
+    const emptyState = document.getElementById('emptyTestState');
+    const subChipsWrap = document.getElementById('subjectChips');
+
+    function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        let visibleTotal = 0;
+
+        // Show subject chips only on 'all' or 'subject' tab
+        subChipsWrap.style.display = (activeCat === 'all' || activeCat === 'subject') ? 'flex' : 'none';
+
+        items.forEach(item => {
+            const cat = item.dataset.cat;
+            const sub = item.dataset.sub;
+            const title = item.dataset.title || '';
+
+            let show = true;
+            if (activeCat !== 'all' && cat !== activeCat) show = false;
+            if (activeSub && sub !== activeSub) show = false;
+            if (query && !title.includes(query)) show = false;
+
+            item.classList.toggle('d-none', !show);
+            if (show) visibleTotal++;
+        });
+
+        sections.forEach(sec => {
+            const hasVisible = sec.querySelectorAll('.mt-item:not(.d-none)').length > 0;
+            sec.classList.toggle('d-none', !hasVisible);
+        });
+
+        emptyState.classList.toggle('d-none', visibleTotal > 0);
+    }
+
+    catBtns.forEach(btn => {
+        if (btn.dataset.cat === activeCat) btn.classList.add('active');
+        else btn.classList.remove('active');
+
+        btn.addEventListener('click', () => {
+            activeCat = btn.dataset.cat;
+            if (activeCat !== 'subject' && activeCat !== 'all') {
+                activeSub = '';
+                subChips.forEach(c => c.classList.toggle('active', c.dataset.sub === ''));
+            }
+            catBtns.forEach(b => b.classList.toggle('active', b === btn));
+            applyFilters();
+        });
+    });
+
+    subChips.forEach(chip => {
+        if (chip.dataset.sub === activeSub) chip.classList.add('active');
+        else chip.classList.remove('active');
+
+        chip.addEventListener('click', () => {
+            activeSub = chip.dataset.sub;
+            if (activeSub) {
+                activeCat = 'subject';
+                catBtns.forEach(b => b.classList.toggle('active', b.dataset.cat === 'subject'));
+            }
+            subChips.forEach(c => c.classList.toggle('active', c === chip));
+            applyFilters();
+        });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+
+    document.getElementById('resetTestFilters').addEventListener('click', () => {
+        activeCat = 'all';
+        activeSub = '';
+        searchInput.value = '';
+        catBtns.forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+        subChips.forEach(c => c.classList.toggle('active', c.dataset.sub === ''));
+        applyFilters();
+    });
+
+    applyFilters();
+})();
+</script>
+{% endblock %}
+

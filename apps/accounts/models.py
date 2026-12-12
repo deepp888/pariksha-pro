@@ -1,0 +1,42 @@
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+from apps.core.models import TimeStampedModel
+
+
+class User(AbstractUser):
+    class Role(models.TextChoices):
+        STUDENT = 'student', 'વિદ્યાર્થી (Student)'
+        REVIEWER = 'reviewer', 'વિષય નિષ્ણાત (Reviewer)'
+        ADMIN = 'admin', 'એડમિન (Admin)'
+
+    email = models.EmailField(unique=True, null=True, blank=True)
+    role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT, db_index=True)
+
+    REQUIRED_FIELDS = ['email']
+
+    def __str__(self):
+        return f"{self.username} ({self.get_role_display()})"
+
+
+class StudentProfile(TimeStampedModel):
+    class LanguageChoices(models.TextChoices):
+        GUJARATI = 'gu', 'ગુજરાતી'
+        ENGLISH = 'en', 'English'
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    display_name = models.CharField(max_length=80, blank=True, help_text="લીડરબોર્ડ માટે ગોપનીયતા-સુરક્ષિત નામ")
+    preferred_exam = models.ForeignKey('exams.Examination', on_delete=models.SET_NULL, null=True, blank=True, related_name='target_students')
+    target_exams = models.ManyToManyField('exams.Examination', blank=True, related_name='aspirants')
+    preferred_language = models.CharField(max_length=5, choices=LanguageChoices.choices, default=LanguageChoices.GUJARATI)
+    district = models.CharField(max_length=100, blank=True)
+    avatar = models.ImageField(upload_to='profiles/', blank=True, null=True)
+    current_streak = models.PositiveIntegerField(default=0)
+    longest_streak = models.PositiveIntegerField(default=0)
+    last_practice_date = models.DateField(null=True, blank=True)
+    show_on_leaderboard = models.BooleanField(default=True)
+
+    def get_public_name(self):
+        return self.display_name or self.user.first_name or f"વિદ્યાર્થી #{self.user.id}"
+
+    def __str__(self):
+        return f"Profile: {self.user.username}"

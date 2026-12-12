@@ -1,0 +1,92 @@
+﻿{% extends 'base.html' %}
+{% block title %}YouTube વિડિયો લેકચર — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <div class="mb-4">
+            <h1 class="pp-section-title" data-gu="YouTube શૈક્ષણિક વિડિયો લાઇબ્રેરી" data-en="YouTube Educational Video Library">YouTube શૈક્ષણિક વિડિયો લાઇબ્રેરી</h1>
+            <p class="pp-section-desc mb-0" data-gu="પરીક્ષા અને વિષય મુજબ પસંદગીના ગુજરાતી વિડિયો લેકચર જુઓ અને પ્રગતિ ટ્રેક કરો." data-en="Watch curated Gujarati educational lectures organized by exam and subject.">પરીક્ષા અને વિષય મુજબ પસંદગીના ગુજરાતી વિડિયો લેકચર જુઓ અને પ્રગતિ ટ્રેક કરો.</p>
+        </div>
+
+        <!-- Filter Bar -->
+        <form method="get" class="pp-card p-3 mb-4">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="વિડિયો અથવા ચેનલ શોધો...">
+                </div>
+                <div class="col-6 col-md-3">
+                    <select name="subject" class="form-select">
+                        <option value="">બધા વિષયો (All Subjects)</option>
+                        {% for s in subjects %}
+                            <option value="{{ s.slug }}" {% if filters.subject == s.slug %}selected{% endif %}>{{ s.name_gu }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select name="exam" class="form-select">
+                        <option value="">બધી પરીક્ષાઓ (All Exams)</option>
+                        {% for e in exams %}
+                            <option value="{{ e.slug }}" {% if filters.exam == e.slug %}selected{% endif %}>{{ e.name_gu }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-pp-primary w-100 py-2" data-gu="શોધો" data-en="Search">શોધો</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Videos Grid -->
+        <div class="row g-4">
+            {% for v in page_obj %}
+            <div class="col-md-6 col-lg-4">
+                <div class="pp-card p-0 overflow-hidden d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="position-relative" style="aspect-ratio: 16/9; background: linear-gradient(135deg, #061E47, #0D2D66);">
+                            {% if v.thumbnail_url %}
+                                <img src="{{ v.thumbnail_url }}" alt="{{ v.title_gu }}" class="w-100 h-100" style="object-fit: cover;">
+                            {% else %}
+                                <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white p-3 text-center">
+                                    <i class="bi bi-play-circle-fill fs-1 text-warning mb-1"></i>
+                                    <span class="small opacity-75">{{ v.subject.name_gu }}</span>
+                                </div>
+                            {% endif %}
+                            {% if v.id in completed_ids %}
+                                <span class="badge bg-success position-absolute top-0 end-0 m-2"><i class="bi bi-check-circle-fill me-1"></i>પૂર્ણ</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="pp-exam-badge">{{ v.subject.name_gu }}</span>
+                                {% if v.is_verified %}
+                                    <span class="badge bg-success bg-opacity-10 text-success">Verified</span>
+                                {% else %}
+                                    <span class="badge bg-warning bg-opacity-15 text-dark">ડેમો એન્ટ્રી</span>
+                                {% endif %}
+                            </div>
+                            <h2 class="h6 fw-bold mb-1" style="color: var(--pp-navy);">{{ v.title_gu }}</h2>
+                            <div class="small text-muted"><i class="bi bi-youtube text-danger me-1"></i>{{ v.channel_name }} • {{ v.language }}</div>
+                        </div>
+                    </div>
+
+                    <div class="px-3 pb-3">
+                        <a href="{% url 'resources:video_detail' v.pk %}" class="btn btn-pp-navy w-100 py-2 small">
+                            <i class="bi bi-play-fill me-1"></i>
+                            <span data-gu="વિડિયો જુઓ" data-en="Watch Lecture">વિડિયો જુઓ</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="pp-card text-center py-5">
+                    <p class="text-muted mb-0">કોઈ વિડિયો લેકચર મળ્યો નથી.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

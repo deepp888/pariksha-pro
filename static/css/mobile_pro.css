@@ -1,0 +1,221 @@
+/* =========================================================
+   PARIKSHA PRO — Clean Desktop & Mobile Responsiveness
+   ========================================================= */
+
+html, body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: clip;
+}
+
+img, svg, video, canvas, iframe {
+    max-width: 100%;
+}
+
+.row > * {
+    min-width: 0;
+}
+
+/* 1. FIX: Desktop & Mobile Navbar (Never break PARIKSHA PRO or Get App button) */
+.pp-navbar .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.pp-wordmark,
+.pp-wordmark-row,
+.pp-wordmark-sub {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+.pp-navbar .pp-nav-link {
+    white-space: nowrap !important;
+}
+
+.pp-app-dl-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    line-height: 1 !important;
+    height: 36px;
+}
+
+.pp-app-dl-btn img {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    max-width: 22px !important;
+    flex-shrink: 0 !important;
+    display: block;
+}
+
+/* Active state for Mobile Bottom Nav */
+.pp-mobile-nav a.active {
+    color: #FF6B00 !important;
+}
+
+/* =========================================================
+   Tablet & Mobile (<= 991.98px)
+   ========================================================= */
+@media (max-width: 991.98px) {
+    /* Prevent iOS auto-zoom on inputs without breaking small buttons */
+    input.form-control,
+    select.form-select,
+    textarea.form-control {
+        font-size: 16px !important;
+        min-height: 46px;
+        border-radius: 12px !important;
+    }
+
+    .pp-navbar .navbar-collapse {
+        background: #FFFFFF;
+        box-shadow: 0 14px 30px rgba(6, 30, 71, 0.10);
+        padding: 12px 10px 16px !important;
+        margin-top: 6px;
+        border-radius: 0 0 16px 16px;
+    }
+
+    .pp-navbar .navbar-nav .nav-link {
+        padding: 10px 12px !important;
+        border-radius: 10px;
+    }
+
+    /* Zero text cut-off on cards & paragraphs */
+    .pp-action-card,
+    .pp-action-desc,
+    .card,
+    .card-body,
+    p, li {
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
+
+    .pp-action-desc {
+        display: block !important;
+        -webkit-line-clamp: unset !important;
+        overflow: visible !important;
+    }
+
+    /* Mock Test Screen Mobile Polish */
+    .question-text,
+    .mcq-question,
+    .option-card,
+    .mcq-option,
+    .list-group-item {
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        word-break: break-word !important;
+        height: auto !important;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* =========================================================
+   Mobile Phones (<= 575.98px)
+   ========================================================= */
+@media (max-width: 575.98px) {
+    .container {
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+
+    /* Keep PARIKSHA PRO Wordmark crisp on narrow screens */
+    .pp-wordmark-main {
+        font-size: 1.08rem !important;
+    }
+    .pp-wordmark-pro {
+        font-size: 0.64rem !important;
+        padding: 2px 6px !important;
+    }
+    .pp-wordmark-sub {
+        font-size: 0.48rem !important;
+        letter-spacing: 0.07em !important;
+        gap: 3px !important;
+    }
+    .pp-wordmark-dot {
+        width: 3px !important;
+        height: 3px !important;
+    }
+
+    .pp-app-dl-btn {
+        height: 32px;
+        padding: 4px 8px 4px 5px !important;
+        font-size: 0.72rem !important;
+    }
+    .pp-app-dl-btn img {
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px !important;
+        max-width: 18px !important;
+    }
+
+    .pp-nav-toggler {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1.15rem !important;
+    }
+
+    /* Clean Hero & Cards spacing without cutting info */
+    .pp-hero-title {
+        font-size: 1.6rem !important;
+        line-height: 1.28 !important;
+    }
+    .pp-section-title {
+        font-size: 1.3rem !important;
+    }
+    .pp-lrd-dark-card {
+        padding: 1.15rem !important;
+    }
+    .pp-action-card {
+        padding: 12px !important;
+    }
+    .pp-action-title {
+        font-size: 0.92rem !important;
+    }
+    .pp-action-desc {
+        font-size: 0.78rem !important;
+        line-height: 1.45 !important;
+    }
+
+    /* Footer clears bottom nav */
+    .pp-rich-footer {
+        padding-bottom: 5.5rem !important;
+    }
+}
+
+/* Hide bottom nav while actively taking a Mock Test so Next/Submit buttons never get covered */
+body.pp-in-exam .pp-mobile-nav {
+    display: none !important;
+}
+body.pp-in-exam {
+    padding-bottom: 16px !important;
+}
+
+/* =========================================================
+   FIX: Sticky Footer (No white gap below footer on short pages)
+   ========================================================= */
+html {
+    height: 100%;
+}
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+main {
+    flex: 1 0 auto;
+    width: 100%;
+}
+footer.pp-rich-footer,
+footer.pp-footer {
+    margin-top: auto !important;
+    flex-shrink: 0;
+}

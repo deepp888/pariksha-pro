@@ -1,0 +1,292 @@
+﻿{% extends 'base.html' %}
+{% block title %}વિષયવાર પ્રેક્ટિસ — PARIKSHA PRO{% endblock %}
+
+{% block extra_css %}
+<style>
+    .qb-diff-pill {
+        border: 1.5px solid var(--pp-border);
+        background: #ffffff;
+        color: var(--pp-navy);
+        border-radius: 999px;
+        padding: 0.42rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.16s ease;
+    }
+    .qb-diff-pill:hover { border-color: var(--pp-navy); color: var(--pp-navy); }
+    .qb-diff-pill.active-all { background: var(--pp-navy); border-color: var(--pp-navy); color: #ffffff; }
+    .qb-diff-pill.active-easy { background: #16A34A; border-color: #16A34A; color: #ffffff; }
+    .qb-diff-pill.active-medium { background: #D97706; border-color: #D97706; color: #ffffff; }
+    .qb-diff-pill.active-hard { background: #DC2626; border-color: #DC2626; color: #ffffff; }
+
+    .qb-sub-pill {
+        border: 1.5px solid var(--pp-border);
+        background: #ffffff;
+        color: var(--pp-muted);
+        border-radius: 999px;
+        padding: 0.38rem 0.95rem;
+        font-size: 0.83rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.16s ease;
+    }
+    .qb-sub-pill.active {
+        background: var(--pp-orange-soft);
+        border-color: var(--pp-orange);
+        color: var(--pp-orange);
+    }
+
+    .badge-diff-easy { background: #DCFCE7; color: #15803D; font-weight: 700; font-size: 0.75rem; padding: 0.28rem 0.72rem; border-radius: 999px; }
+    .badge-diff-medium { background: #FEF3C7; color: #B45309; font-weight: 700; font-size: 0.75rem; padding: 0.28rem 0.72rem; border-radius: 999px; }
+    .badge-diff-hard { background: #FEE2E2; color: #B91C1C; font-weight: 700; font-size: 0.75rem; padding: 0.28rem 0.72rem; border-radius: 999px; }
+
+    .q-option-btn {
+        width: 100%;
+        text-align: left;
+        background: #ffffff;
+        border: 1.5px solid var(--pp-border);
+        border-radius: 13px;
+        padding: 0.78rem 1rem;
+        font-size: 0.95rem;
+        color: var(--pp-text);
+        transition: all 0.16s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .q-option-btn:hover:not(:disabled) {
+        border-color: var(--pp-navy);
+        background: var(--pp-surface);
+    }
+    .q-option-label {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--pp-surface);
+        color: var(--pp-navy);
+        font-weight: 700;
+        font-size: 0.82rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .q-option-btn.opt-correct { border-color: #16A34A !important; background: #F0FDF4 !important; color: #14532D !important; font-weight: 600; }
+    .q-option-btn.opt-correct .q-option-label { background: #16A34A; color: #ffffff; }
+    .q-option-btn.opt-wrong { border-color: #DC2626 !important; background: #FEF2F2 !important; color: #7F1D1D !important; }
+    .q-option-btn.opt-wrong .q-option-label { background: #DC2626; color: #ffffff; }
+    .q-explanation-box {
+        background: #F8FAFC;
+        border-left: 4px solid var(--pp-orange);
+        border-radius: 10px;
+        padding: 0.9rem 1.1rem;
+        display: none;
+    }
+    .qb-bm-btn {
+        border: 1.5px solid var(--pp-border);
+        background: #ffffff;
+        color: var(--pp-muted);
+        border-radius: 999px;
+        padding: 0.22rem 0.65rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        transition: all 0.16s ease;
+    }
+    .qb-bm-btn.saved {
+        border-color: var(--pp-orange);
+        background: var(--pp-orange-soft);
+        color: var(--pp-orange);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+
+        <!-- Header + Search -->
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+            <div>
+                <h1 class="pp-section-title mb-1" data-gu="વિષયવાર પ્રેક્ટિસ" data-en="Subject-wise Practice">વિષયવાર પ્રેક્ટિસ</h1>
+                <p class="pp-section-desc mb-0" data-gu="ટાઈમર વગર પ્રશ્નો ઉકેલો, તરત સાચો જવાબ અને ગુજરાતી સમજૂતી જુઓ." data-en="Practice untimed MCQs with instant answers and Gujarati explanations.">
+                    ટાઈમર વગર પ્રશ્નો ઉકેલો, તરત સાચો જવાબ અને ગુજરાતી સમજૂતી જુઓ.
+                </p>
+            </div>
+            <form method="get" class="d-flex gap-2" style="max-width: 380px; width: 100%;">
+                <input type="hidden" name="subject" value="{{ filters.subject }}">
+                <input type="hidden" name="difficulty" value="{{ filters.difficulty }}">
+                <input type="text" name="q" value="{{ filters.q }}" class="form-control rounded-pill px-3" placeholder="પ્રશ્ન શોધો...">
+                <button type="submit" class="btn btn-pp-navy py-2 px-3 flex-shrink-0"><i class="bi bi-search"></i></button>
+                {% if filters.q or filters.subject or filters.difficulty %}
+                    <a href="{% url 'questions:bank' %}" class="btn btn-pp-outline py-2 px-3 flex-shrink-0" title="Reset"><i class="bi bi-x-lg"></i></a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- 1-Tap Subject Pills -->
+        <div class="pp-scroll-pills mb-3">
+            <a href="?difficulty={{ filters.difficulty }}&q={{ filters.q|urlencode }}" class="qb-sub-pill {% if not filters.subject %}active{% endif %}">બધા વિષયો</a>
+            {% for s in subjects %}
+                <a href="?subject={{ s.slug }}&difficulty={{ filters.difficulty }}&q={{ filters.q|urlencode }}" class="qb-sub-pill {% if filters.subject == s.slug %}active{% endif %}">{{ s.name_gu }}</a>
+            {% endfor %}
+        </div>
+
+        <!-- 1-Tap Difficulty Segmented Pills with Live Counts -->
+        <div class="pp-scroll-pills mb-4">
+            <a href="?subject={{ filters.subject }}&q={{ filters.q|urlencode }}" class="qb-diff-pill {% if not filters.difficulty %}active-all{% endif %}">
+                બધા સ્તર <span class="opacity-75">({{ diff_counts.all }})</span>
+            </a>
+            <a href="?subject={{ filters.subject }}&difficulty=easy&q={{ filters.q|urlencode }}" class="qb-diff-pill {% if filters.difficulty == 'easy' %}active-easy{% endif %}">
+                સરળ <span class="opacity-75">({{ diff_counts.easy }})</span>
+            </a>
+            <a href="?subject={{ filters.subject }}&difficulty=medium&q={{ filters.q|urlencode }}" class="qb-diff-pill {% if filters.difficulty == 'medium' %}active-medium{% endif %}">
+                મધ્યમ <span class="opacity-75">({{ diff_counts.medium }})</span>
+            </a>
+            <a href="?subject={{ filters.subject }}&difficulty=hard&q={{ filters.q|urlencode }}" class="qb-diff-pill {% if filters.difficulty == 'hard' %}active-hard{% endif %}">
+                મુશ્કેલ <span class="opacity-75">({{ diff_counts.hard }})</span>
+            </a>
+        </div>
+
+        <!-- Questions List -->
+        <div class="d-flex flex-column gap-3">
+            {% for q in page_obj %}
+            <div class="pp-card question-card" data-qid="{{ q.id }}">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="pp-exam-badge">{{ q.subject.name_gu }}</span>
+                        {% if q.difficulty == 'easy' %}
+                            <span class="badge-diff-easy">સરળ</span>
+                        {% elif q.difficulty == 'medium' %}
+                            <span class="badge-diff-medium">મધ્યમ</span>
+                        {% else %}
+                            <span class="badge-diff-hard">મુશ્કેલ</span>
+                        {% endif %}
+                    </div>
+
+                    {% if user.is_authenticated %}
+                    <button type="button"
+                            class="qb-bm-btn {% if q.id in bookmarked_ids %}saved{% endif %}"
+                            data-url="{% url 'engagement:toggle_question_bookmark' q.id %}">
+                        <i class="bi {% if q.id in bookmarked_ids %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>
+                        <span>{% if q.id in bookmarked_ids %}સેવ કરેલ{% else %}સેવ કરો{% endif %}</span>
+                    </button>
+                    {% endif %}
+                </div>
+
+                <h2 class="h6 fw-bold mb-3" style="color: var(--pp-navy); line-height: 1.65;">
+                    પ્રશ્ન {{ forloop.counter|add:page_obj.start_index|add:"-1" }}. {{ q.question_text_gu }}
+                </h2>
+
+                <div class="row g-2 mb-2">
+                    {% for opt in q.options.all %}
+                    <div class="col-md-6">
+                        <button type="button"
+                                class="q-option-btn"
+                                data-correct="{% if opt.is_correct %}1{% else %}0{% endif %}">
+                            <span class="q-option-label">{{ opt.label }}</span>
+                            <span>{{ opt.option_text_gu }}</span>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="q-explanation-box mt-3">
+                    <div class="small fw-bold mb-1" style="color: var(--pp-navy);">
+                        <i class="bi bi-lightbulb-fill text-warning me-1"></i> સમજૂતી:
+                    </div>
+                    <p class="small mb-0 text-dark">{{ q.explanation_gu }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="pp-card text-center py-5">
+                <i class="bi bi-inbox fs-2 text-muted"></i>
+                <p class="text-muted mt-2 mb-3">આ ફિલ્ટર મુજબ કોઈ પ્રશ્ન મળ્યો નથી.</p>
+                <a href="{% url 'questions:bank' %}" class="btn btn-pp-outline py-1 px-4 small">બધા પ્રશ્નો જુઓ</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination (Preserves ALL active filters) -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center gap-1">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link rounded-pill px-3" href="?page={{ page_obj.previous_page_number }}&subject={{ filters.subject }}&difficulty={{ filters.difficulty }}&q={{ filters.q|urlencode }}">
+                            <i class="bi bi-chevron-left"></i> પાછળ
+                        </a>
+                    </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link rounded-pill px-3 text-dark fw-semibold bg-white">પેજ {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link rounded-pill px-3" href="?page={{ page_obj.next_page_number }}&subject={{ filters.subject }}&difficulty={{ filters.difficulty }}&q={{ filters.q|urlencode }}">
+                            આગળ <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const csrfToken = "{{ csrf_token }}";
+
+document.querySelectorAll('.question-card').forEach((card) => {
+    const buttons = card.querySelectorAll('.q-option-btn');
+    const expBox = card.querySelector('.q-explanation-box');
+
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            const isCorrect = btn.getAttribute('data-correct') === '1';
+
+            buttons.forEach((b) => {
+                b.disabled = true;
+                if (b.getAttribute('data-correct') === '1') {
+                    b.classList.add('opt-correct');
+                }
+            });
+
+            if (!isCorrect) {
+                btn.classList.add('opt-wrong');
+            }
+            expBox.style.display = 'block';
+        });
+    });
+});
+
+// AJAX Bookmark Toggle (No page reload)
+document.querySelectorAll('.qb-bm-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+        const url = btn.dataset.url;
+        const resp = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            btn.classList.toggle('saved', data.saved);
+            btn.innerHTML = data.saved
+                ? '<i class="bi bi-bookmark-fill me-1"></i><span>સેવ કરેલ</span>'
+                : '<i class="bi bi-bookmark me-1"></i><span>સેવ કરો</span>';
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,73 @@
+﻿{% extends 'base.html' %}
+{% block title %}જૂના પ્રશ્નપત્રો (PYQ) — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="pp-section pt-4">
+    <div class="container">
+        <div class="mb-4">
+            <h1 class="pp-section-title" data-gu="LRD જૂના પ્રશ્નપત્રો અને આન્સર કી" data-en="LRD Previous Papers & Answer Keys">LRD જૂના પ્રશ્નપત્રો અને આન્સર કી</h1>
+            <p class="pp-section-desc mb-0" data-gu="ઓનલાઈન PDF વાંચો, ડાઉનલોડ કરો અને અધિકૃત આન્સર કી સાથે તૈયારી કરો." data-en="Read online PDFs, download papers, and review official answer keys.">ઓનલાઈન PDF વાંચો, ડાઉનલોડ કરો અને અધિકૃત આન્સર કી સાથે તૈયારી કરો.</p>
+        </div>
+
+        <form method="get" class="pp-card p-3 mb-4">
+            <div class="row g-2">
+                <div class="col-md-5">
+                    <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="પ્રશ્નપત્ર શોધો...">
+                </div>
+                <div class="col-6 col-md-3">
+                    <select name="year" class="form-select">
+                        <option value="">બધા વર્ષ</option>
+                        {% for y in years %}
+                            <option value="{{ y }}" {% if filters.year == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <select name="type" class="form-select">
+                        <option value="">બધા પ્રકાર</option>
+                        {% for val, label in paper_types %}
+                            <option value="{{ val }}" {% if filters.type == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-pp-primary w-100 py-2">શોધો</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-3">
+            {% for paper in page_obj %}
+            <div class="col-md-6 col-lg-4">
+                <div class="pp-card d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                            <span class="pp-exam-badge">{{ paper.exam_year }}</span>
+                            {% if paper.is_official_verified %}
+                                <span class="badge bg-success bg-opacity-10 text-success">અધિકૃત ચકાસાયેલ ✓</span>
+                            {% else %}
+                                <span class="badge bg-warning bg-opacity-15 text-dark">{{ paper.get_paper_type_display }}</span>
+                            {% endif %}
+                        </div>
+                        <h2 class="h6 fw-bold mb-2" style="color: var(--pp-navy); line-height: 1.5;">{{ paper.title_gu }}</h2>
+                        <div class="small text-muted mb-3">
+                            <i class="bi bi-translate text-warning me-1"></i>{{ paper.language }}
+                            {% if paper.answer_keys.count %} • <i class="bi bi-key text-success me-1"></i>આન્સર કી ઉપલબ્ધ{% endif %}
+                        </div>
+                    </div>
+                    <a href="{% url 'resources:paper_detail' paper.pk %}" class="btn btn-pp-navy w-100 py-2 small">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>PDF જુઓ / ડાઉનલોડ
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="pp-card text-center py-5">
+                    <p class="text-muted mb-0">કોઈ પ્રશ્નપત્ર મળ્યું નથી.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

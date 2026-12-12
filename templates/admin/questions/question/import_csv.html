@@ -1,0 +1,56 @@
+﻿{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width: 760px; background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #e5e7eb;">
+    <h2 style="margin-top: 0; color: #061E47;">LRD ગુજરાતી પ્રશ્નો Bulk CSV Import + Direct Mock Test</h2>
+    <p>Excel કે Google Sheets માંથી <strong>CSV UTF-8</strong> ફાઇલ અપલોડ કરો. બધા પ્રશ્નો આપમેળે LRD પરીક્ષા સાથે જોડાઈ જશે.</p>
+
+    <p style="margin: 16px 0;">
+        <a href="../download-csv-template/" class="button" style="background: #061E47; color: #fff; padding: 8px 14px; text-decoration: none; border-radius: 6px;">
+            📥 LRD CSV ટેમ્પ્લેટ ડાઉનલોડ કરો
+        </a>
+    </p>
+
+    <form method="post" enctype="multipart/form-data" style="margin-top: 20px;">
+        {% csrf_token %}
+        <div style="margin-bottom: 16px;">
+            <label for="csv_file" style="font-weight: bold; display: block; margin-bottom: 6px;">UTF-8 CSV ફાઇલ પસંદ કરો:</label>
+            <input type="file" name="csv_file" id="csv_file" accept=".csv" required>
+        </div>
+
+        <div style="margin-bottom: 14px; padding: 12px; background: #f8fafc; border-radius: 8px;">
+            <label style="display: block; margin-bottom: 8px;">
+                <input type="checkbox" name="auto_publish" checked>
+                <strong>સીધા Verify અને Publish કરો</strong> (વેબસાઈટ પર તરત લાઈવ થશે)
+            </label>
+            <label style="display: block;">
+                <input type="checkbox" name="create_mock_test" id="createTestCheck">
+                <strong>આ CSV માંથી સીધો નવો LRD મોક ટેસ્ટ બનાવો</strong> (દા.ત. 200 ગુણનું પેપર)
+            </label>
+        </div>
+
+        <div style="margin-bottom: 16px; display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 4px;">મોક ટેસ્ટનું નામ (વૈકલ્પિક):</label>
+                <input type="text" name="mock_test_title" placeholder="દા.ત. LRD ૨૦૨૬ ફુલ મોડેલ પેપર - ૦૨ (૨૦૦ ગુણ)" style="width: 100%; padding: 8px;">
+            </div>
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 4px;">સમય (મિનિટમાં):</label>
+                <input type="number" name="mock_test_duration" value="180" min="5" max="300" style="width: 100%; padding: 8px;">
+            </div>
+        </div>
+
+        <button type="submit" class="default" style="background: #FF6B00; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer;">
+            અપલોડ અને ઇમ્પોર્ટ કરો
+        </button>
+        <a href="../" style="margin-left: 12px;">પાછા જાઓ</a>
+    </form>
+
+    <hr style="margin: 24px 0;">
+    <h3>ઉપલબ્ધ Subject Slugs (CSV ના <code>subject_slug</code> કોલમ માટે):</h3>
+    <ul style="columns: 2;">
+        {% for s in subjects %}
+            <li><code>{{ s.slug }}</code> — {{ s.name_gu }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
