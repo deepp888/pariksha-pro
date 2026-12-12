@@ -181,3 +181,11 @@ if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
     EMAIL_PORT = 587
     EMAIL_USE_TLS = True
     DEFAULT_FROM_EMAIL = f"PARIKSHA PRO <{EMAIL_HOST_USER}>"
+
+
+# =========================================================
+# BREVO HTTP EMAIL API (BYPASSES RENDER SMTP PORT BLOCK)
+# =========================================================
+if os.environ.get("BREVO_API_KEY"):
+    EMAIL_BACKEND = "apps.core.email_backend.BrevoEmailBackend"
+    DEFAULT_FROM_EMAIL = f"PARIKSHA PRO <{os.environ.get('EMAIL_HOST_USER', '')}>"
