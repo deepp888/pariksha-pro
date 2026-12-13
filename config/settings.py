@@ -189,3 +189,26 @@ if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
 if os.environ.get("BREVO_API_KEY"):
     EMAIL_BACKEND = "apps.core.email_backend.BrevoEmailBackend"
     DEFAULT_FROM_EMAIL = f"PARIKSHA PRO <{os.environ.get('EMAIL_HOST_USER', '')}>"
+
+
+# Print 500 errors and tracebacks to Render Logs even when DEBUG=False
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "ERROR",
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
