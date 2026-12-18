@@ -85,6 +85,7 @@ class StudentAnswer(TimeStampedModel):
     question = models.ForeignKey(Question, on_delete=models.CASCADE)
     selected_option = models.ForeignKey(QuestionOption, on_delete=models.SET_NULL, null=True, blank=True)
     is_marked_for_review = models.BooleanField(default=False)
+    is_option_e = models.BooleanField(default=False)
     is_correct = models.BooleanField(default=False)
 
     class Meta:

@@ -555,10 +555,14 @@
                 is_marked_for_review: q.is_marked_for_review,
                 is_option_e: q.is_option_e
             })
-        }).then(() => {
+        }).then(res => {
+            if (!res.ok) throw new Error('Save failed');
+            return res.json();
+        }).then(data => {
+            if (!data.ok) throw new Error('Save rejected');
             statusEl.textContent = 'Saved ✓';
         }).catch(() => {
-            statusEl.textContent = 'Offline';
+            statusEl.textContent = 'Save Error!';
         });
     }
 
