@@ -263,3 +263,24 @@ footer.pp-footer {
         font-size: 0.88rem;
     }
 }
+
+
+/* MOBILE_NAV_COMPACT_TABS */
+.pp-mobile-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+.pp-mobile-nav a {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 2px !important;
+    font-size: 0.67rem !important;
+    text-align: center;
+    white-space: nowrap;
+}
+.pp-mobile-nav a i {
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 1px;
+}
