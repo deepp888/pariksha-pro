@@ -146,7 +146,13 @@ def test_list(request):
 
     subjects = Subject.objects.filter(is_active=True, slug__in=used_subject_slugs).order_by('name_gu')
 
+    profile = getattr(request.user, 'profile', None) if request.user.is_authenticated else None
+    is_pro = request.user.is_authenticated and (
+        request.user.is_superuser or request.user.is_staff or bool(profile and getattr(profile, 'is_lifetime_pro', False))
+    )
+
     return render(request, 'mocktests/test_list.html', {
+        'is_pro': is_pro,
         'full_tests': full_tests,
         'part_tests': part_tests,
         'subject_tests': subject_tests,

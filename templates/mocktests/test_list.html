@@ -98,6 +98,21 @@
 {% endblock %}
 
 {% block content %}
+
+{% if not is_pro %}
+<div class="container pt-3 pp-mocktest-pro-banner">
+  <div class="p-3 rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-sm" style="background: linear-gradient(135deg, #061E47 0%, #0F3470 100%); color: #fff;">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-lock-fill text-warning fs-5"></i>
+      <span class="small fw-semibold">બધા ફુલ-લેન્થ અને વિષયવાર મોક ટેસ્ટ માત્ર <strong>₹88</strong> માં લાઇફટાઇમ માટે અનલોક કરો!</span>
+    </div>
+    <a href="{% url 'pro_upgrade' %}" class="btn btn-sm fw-bold rounded-pill px-3 text-white" style="background: #FF6B00;">
+      ₹88 PRO અનલોક કરો <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+</div>
+{% endif %}
+
 <section class="pp-section pt-4">
     <div class="container">
 
@@ -162,9 +177,20 @@
                                 <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
                             </div>
                         </div>
-                        <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-primary w-100 py-2 small">
+                        {% if is_pro %}
+<a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-primary w-100 py-2 small">
                             {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
                         </a>
+{% else %}
+<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap w-100 pp-pro-lock-btn">
+  <span class="badge rounded-pill px-2 py-1" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;font-size:0.75rem;">
+    <i class="bi bi-lock-fill me-1"></i>PRO Locked
+  </span>
+  <a href="{% url 'pro_upgrade' %}" class="btn btn-sm fw-bold rounded-pill px-3 text-white" style="background:#FF6B00;">
+    <i class="bi bi-unlock-fill me-1"></i>₹88 PRO અનલોક કરો
+  </a>
+</div>
+{% endif %}
                     </div>
                 </div>
                 {% endfor %}
@@ -203,9 +229,20 @@
                                 <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
                             </div>
                         </div>
-                        <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-navy w-100 py-2 small">
+                        {% if is_pro %}
+<a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-navy w-100 py-2 small">
                             {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
                         </a>
+{% else %}
+<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap w-100 pp-pro-lock-btn">
+  <span class="badge rounded-pill px-2 py-1" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;font-size:0.75rem;">
+    <i class="bi bi-lock-fill me-1"></i>PRO Locked
+  </span>
+  <a href="{% url 'pro_upgrade' %}" class="btn btn-sm fw-bold rounded-pill px-3 text-white" style="background:#FF6B00;">
+    <i class="bi bi-unlock-fill me-1"></i>₹88 PRO અનલોક કરો
+  </a>
+</div>
+{% endif %}
                     </div>
                 </div>
                 {% endfor %}
@@ -249,9 +286,20 @@
                                 <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
                             </div>
                         </div>
-                        <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-outline w-100 py-2 small">
+                        {% if is_pro %}
+<a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-outline w-100 py-2 small">
                             {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
                         </a>
+{% else %}
+<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap w-100 pp-pro-lock-btn">
+  <span class="badge rounded-pill px-2 py-1" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;font-size:0.75rem;">
+    <i class="bi bi-lock-fill me-1"></i>PRO Locked
+  </span>
+  <a href="{% url 'pro_upgrade' %}" class="btn btn-sm fw-bold rounded-pill px-3 text-white" style="background:#FF6B00;">
+    <i class="bi bi-unlock-fill me-1"></i>₹88 PRO અનલોક કરો
+  </a>
+</div>
+{% endif %}
                     </div>
                 </div>
                 {% endfor %}
