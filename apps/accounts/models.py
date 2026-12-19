@@ -62,5 +62,17 @@ class SubscriptionPayment(TimeStampedModel):
         verbose_name = 'Subscription Payment (₹88 PRO)'
         verbose_name_plural = 'Subscription Payments (₹88 PRO)'
 
+    def save(self, *args, **kwargs):
+        from django.utils import timezone
+        if self.status == self.Status.APPROVED and not self.verified_at:
+            self.verified_at = timezone.now()
+        super().save(*args, **kwargs)
+        if self.status == self.Status.APPROVED:
+            prof, _ = StudentProfile.objects.get_or_create(user=self.user)
+            if not prof.is_lifetime_pro:
+                prof.is_lifetime_pro = True
+                prof.pro_activated_at = self.verified_at or timezone.now()
+                prof.save(update_fields=["is_lifetime_pro", "pro_activated_at"])
+
     def __str__(self):
         return f"{self.user.username} | ₹{self.amount} | UTR: {self.utr_number} ({self.status})"

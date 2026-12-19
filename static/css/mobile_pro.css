@@ -220,117 +220,110 @@ footer.pp-footer {
     flex-shrink: 0;
 }
 
-
-/* NATIVE_APP_POLISH_V2 */
-@media (max-width: 768px) {
-    body {
-        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
-        -webkit-tap-highlight-color: transparent;
-    }
-    .pp-navbar {
-        position: sticky;
-        top: 0;
-        z-index: 1030;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        background: rgba(255, 255, 255, 0.94) !important;
-        box-shadow: 0 2px 12px rgba(6, 30, 71, 0.06);
-    }
-    .pp-mobile-nav {
-        padding-bottom: env(safe-area-inset-bottom, 6px) !important;
-        box-shadow: 0 -4px 18px rgba(6, 30, 71, 0.08) !important;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-    }
-    .btn, a.btn {
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .btn:active, .card:active {
-        transform: scale(0.985);
-        transition: transform 0.1s ease;
-    }
-    .card {
-        border-radius: 16px !important;
-    }
-    .container, .container-fluid {
-        padding-left: 14px;
-        padding-right: 14px;
-    }
-    table {
-        font-size: 0.88rem;
-    }
-}
-
-
-/* MOBILE_NAV_COMPACT_TABS */
-.pp-mobile-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-}
-.pp-mobile-nav a {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 6px 2px !important;
-    font-size: 0.67rem !important;
-    text-align: center;
-    white-space: nowrap;
-}
-.pp-mobile-nav a i {
-    font-size: 1.1rem;
-    display: block;
-    margin-bottom: 1px;
-}
-
-
-/* MOBILE_OVERSCROLL_FIX */
+/* =========================================================
+   CLEAN MOBILE APP LAYOUT & ZERO WHITE GAP FIX (V11)
+   ========================================================= */
 html {
     overscroll-behavior: none !important;
     overscroll-behavior-y: none !important;
     background-color: #061E47;
-    height: 100%;
+    margin: 0;
+    padding: 0;
 }
 
 body {
     overscroll-behavior: none !important;
     overscroll-behavior-y: none !important;
     margin: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
     min-height: 100dvh;
     background-color: #F8FAFC;
     display: flex;
     flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
 }
 
 main {
     flex: 1 0 auto;
+    width: 100%;
 }
 
-@media (max-width: 768px) {
+.pp-navbar {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0;
+    right: 0;
+    margin: 0 !important;
+    z-index: 1035 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 2px 12px rgba(6, 30, 71, 0.06);
+}
+
+.pp-mobile-nav {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 1045 !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid #E2E8F0;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -4px 18px rgba(6, 30, 71, 0.08) !important;
+}
+
+.pp-mobile-nav a {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px !important;
+    font-size: 0.7rem !important;
+    font-weight: 700;
+    color: #64748B;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.pp-mobile-nav a i {
+    font-size: 1.18rem;
+    line-height: 1.1;
+}
+
+.pp-mobile-nav a.pp-nav-pro {
+    color: #FF6B00 !important;
+}
+
+.pp-mobile-nav a.active {
+    color: #061E47 !important;
+}
+
+@media (max-width: 991.98px) {
     .pp-navbar {
-        position: sticky !important;
-        top: 0 !important;
-        margin-top: 0 !important;
         padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
-        background-color: #ffffff !important;
-        z-index: 1035 !important;
+        padding-bottom: 8px !important;
     }
 
+    footer.pp-rich-footer,
     footer {
         margin-bottom: 0 !important;
-        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    .pp-mobile-nav {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        margin-bottom: 0 !important;
-        background-color: #ffffff !important;
-        z-index: 1040 !important;
-        transform: translateZ(0);
+    .card {
+        border-radius: 16px !important;
+    }
+
+    .container, .container-fluid {
+        padding-left: 14px;
+        padding-right: 14px;
     }
 }

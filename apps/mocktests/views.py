@@ -94,6 +94,21 @@ def _compute_part_breakdown(attempt):
     return {'part_a': parts['A'], 'part_b': parts['B'], 'overall_qualified': overall_qualified}
 
 
+
+def _user_has_pro(user):
+    if not user or not user.is_authenticated:
+        return False
+    if user.is_superuser or user.is_staff:
+        return True
+    profile = getattr(user, 'profile', None)
+    if profile and getattr(profile, 'is_lifetime_pro', False):
+        return True
+    from apps.accounts.models import SubscriptionPayment
+    return SubscriptionPayment.objects.filter(
+        user=user, status=SubscriptionPayment.Status.APPROVED
+    ).exists()
+
+
 def test_list(request):
     tests_qs = (
         MockTest.objects.filter(is_published=True)
@@ -146,10 +161,7 @@ def test_list(request):
 
     subjects = Subject.objects.filter(is_active=True, slug__in=used_subject_slugs).order_by('name_gu')
 
-    profile = getattr(request.user, 'profile', None) if request.user.is_authenticated else None
-    is_pro = request.user.is_authenticated and (
-        request.user.is_superuser or request.user.is_staff or bool(profile and getattr(profile, 'is_lifetime_pro', False))
-    )
+    is_pro = _user_has_pro(request.user)
 
     return render(request, 'mocktests/test_list.html', {
         'is_pro': is_pro,
@@ -171,8 +183,7 @@ def start_test(request, slug):
         messages.info(request, "મોક ટેસ્ટ આપવા માટે કૃપા કરીને લોગિન કરો. (ડેઈલી ક્વિઝ લોગિન વગર ફ્રી છે!)")
         return redirect(f"{settings.LOGIN_URL}?next={request.path}")
 
-    profile = getattr(request.user, 'profile', None)
-    is_pro = request.user.is_superuser or request.user.is_staff or bool(profile and getattr(profile, 'is_lifetime_pro', False))
+    is_pro = _user_has_pro(request.user)
     if not is_pro:
         messages.warning(request, "તમામ મોક ટેસ્ટ અનલોક કરવા માટે ₹88 લાઇફટાઇમ PRO એક્ટિવેટ કરો!")
         return redirect('pro_upgrade')

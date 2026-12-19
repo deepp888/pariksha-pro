@@ -197,7 +197,7 @@ def pro_upgrade(request):
 
     if request.user.is_authenticated:
         profile, _ = StudentProfile.objects.get_or_create(user=request.user)
-        is_pro = request.user.is_superuser or request.user.is_staff or profile.is_lifetime_pro
+        is_pro = request.user.is_superuser or request.user.is_staff or profile.is_lifetime_pro or SubscriptionPayment.objects.filter(user=request.user, status=SubscriptionPayment.Status.APPROVED).exists()
         latest_payment = SubscriptionPayment.objects.filter(user=request.user).first()
 
         if request.method == 'POST' and not is_pro:
