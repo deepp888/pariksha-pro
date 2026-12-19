@@ -212,3 +212,9 @@ LOGGING = {
         },
     },
 }
+
+
+# NEON_CONN_HEALTH_FIX — Prevent 500 error after Neon idle timeout
+if 'default' in DATABASES:
+    DATABASES['default']['CONN_HEALTH_CHECKS'] = True
+    DATABASES['default']['CONN_MAX_AGE'] = 0
