@@ -34,9 +34,33 @@ class StudentProfile(TimeStampedModel):
     longest_streak = models.PositiveIntegerField(default=0)
     last_practice_date = models.DateField(null=True, blank=True)
     show_on_leaderboard = models.BooleanField(default=True)
+    is_lifetime_pro = models.BooleanField(default=False, db_index=True)
+    pro_activated_at = models.DateTimeField(null=True, blank=True)
 
     def get_public_name(self):
         return self.display_name or self.user.first_name or f"વિદ્યાર્થી #{self.user.id}"
 
     def __str__(self):
         return f"Profile: {self.user.username}"
+
+
+class SubscriptionPayment(TimeStampedModel):
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending Verification'
+        APPROVED = 'approved', 'Approved (Lifetime PRO)'
+        REJECTED = 'rejected', 'Rejected'
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='subscription_payments')
+    amount = models.PositiveIntegerField(default=88)
+    utr_number = models.CharField(max_length=40, unique=True, help_text="12-digit UPI UTR / Reference Number")
+    upi_sender_name = models.CharField(max_length=100, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, db_index=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Subscription Payment (₹88 PRO)'
+        verbose_name_plural = 'Subscription Payments (₹88 PRO)'
+
+    def __str__(self):
+        return f"{self.user.username} | ₹{self.amount} | UTR: {self.utr_number} ({self.status})"

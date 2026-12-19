@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Live Leaderboard & Free T-Shirt Reward — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container" style="max-width: 860px;">
+    <!-- Top 10 Free T-Shirt Reward Banner -->
+    <div class="p-4 rounded-4 text-white mb-4 shadow-sm" style="background: linear-gradient(135deg, #061E47 0%, #0D3575 65%, #FF6B00 100%);">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge rounded-pill mb-2 px-3 py-2" style="background: #FF6B00; color: #fff; font-size: 0.78rem;">
+            <i class="bi bi-trophy-fill me-1"></i> LIVE ALL-GUJARAT RANKING
+          </span>
+          <h1 class="h3 fw-bold mb-1">Top 10 વિદ્યાર્થીઓને મળશે FREE PARIKSHA PRO T-Shirt! 👕</h1>
+          <p class="mb-0 opacity-75 small">ગુજરાત પોલીસ કોન્સ્ટેબલ મોક ટેસ્ટ આપો, ટોપ-10 લીડરબોર્ડમાં આવો અને જીતો ઓફિશિયલ T-Shirt બિલકુલ ફ્રી.</p>
+        </div>
+        <a href="{% url 'mocktests:list' %}" class="btn btn-light fw-bold rounded-pill px-4 py-2 text-dark">
+          ટેસ્ટ આપો <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Leaderboard Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="card-header bg-white py-3 px-4 d-flex align-items-center justify-content-between border-bottom">
+        <span class="fw-bold text-dark"><i class="bi bi-bar-chart-fill text-warning me-2"></i>All-Gujarat Toppers</span>
+        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">● LIVE</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light small text-muted">
+            <tr>
+              <th class="ps-4">Rank</th>
+              <th>વિદ્યાર્થીનું નામ</th>
+              <th>જિલ્લો</th>
+              <th class="text-end">સ્કોર</th>
+              <th class="text-end pe-4">ઇનામ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in leaders %}
+            <tr class="{% if row.rank <= 3 %}table-warning bg-opacity-10{% endif %}">
+              <td class="ps-4 fw-bold">
+                {% if row.rank == 1 %}🥇 #1{% elif row.rank == 2 %}🥈 #2{% elif row.rank == 3 %}🥉 #3{% else %}#{{ row.rank }}{% endif %}
+              </td>
+              <td class="fw-semibold text-dark">{{ row.name }}</td>
+              <td class="text-muted small">{{ row.city }}</td>
+              <td class="text-end fw-bold" style="color: #061E47;">{{ row.score }} / {{ row.total }}</td>
+              <td class="text-end pe-4">
+                {% if row.wins_tshirt %}
+                  <span class="badge rounded-pill px-2 py-1" style="background: #FFF2E6; color: #EA580C; border: 1px solid #FDBA74;">
+                    👕 Free T-Shirt
+                  </span>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

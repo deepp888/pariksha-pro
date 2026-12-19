@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}₹88 Lifetime PRO — PARIKSHA PRO{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container" style="max-width: 720px;">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="p-4 text-white text-center" style="background: linear-gradient(135deg, #061E47 0%, #0F3470 100%);">
+        <span class="badge rounded-pill px-3 py-2 mb-2" style="background: #FF6B00;">LIMITED TIME LAUNCH OFFER</span>
+        <h1 class="h3 fw-bold mb-1">PARIKSHA PRO — Lifetime Access</h1>
+        <p class="mb-2 opacity-75 small">એક જ વખત પેમેન્ટ કરો અને હંમેશા માટે બધા ફુલ મોક ટેસ્ટ, સોલ્યુશન અને મટીરીયલ અનલોક કરો.</p>
+        <div class="d-inline-flex align-items-baseline gap-2 bg-white text-dark rounded-pill px-4 py-2 mt-1">
+          <span class="text-muted text-decoration-line-through fw-semibold">₹299</span>
+          <span class="h2 fw-extrabold mb-0" style="color: #FF6B00;">₹{{ amount }}</span>
+          <span class="small fw-bold text-success">/ LIFETIME</span>
+        </div>
+      </div>
+
+      <div class="card-body p-4">
+        {% if is_pro %}
+          <div class="alert alert-success rounded-4 text-center py-4 mb-0">
+            <i class="bi bi-patch-check-fill fs-1 text-success d-block mb-2"></i>
+            <h4 class="fw-bold">તમારું ₹88 Lifetime PRO એક્ટિવ છે!</h4>
+            <p class="mb-3 small">હવે તમે બધા ગુજરાત પોલીસ કોન્સ્ટેબલ મોક ટેસ્ટ અનલિમિટેડ આપી શકો છો.</p>
+            <a href="{% url 'mocktests:list' %}" class="btn btn-dark rounded-pill px-4">મોક ટેસ્ટ શરૂ કરો</a>
+          </div>
+        {% elif not user.is_authenticated %}
+          <div class="text-center py-3">
+            <p class="fw-semibold mb-3">₹88 Lifetime PRO અનલોક કરવા માટે પહેલા લોગિન અથવા રજીસ્ટર કરો.</p>
+            <a href="{% url 'accounts:login' %}?next={% url 'pro_upgrade' %}" class="btn btn-lg rounded-pill px-5 text-white fw-bold" style="background: #FF6B00;">
+              લોગિન કરો
+            </a>
+          </div>
+        {% else %}
+          <div class="row g-4 align-items-center">
+            <div class="col-md-5 text-center">
+              <div class="p-3 border rounded-4 bg-light">
+                <img src="{{ qr_url }}" alt="UPI QR ₹88" class="img-fluid rounded-3 mb-2" style="max-width: 210px;">
+                <div class="small fw-bold text-dark">{{ payee_name }}</div>
+                <div class="small text-muted mb-2" id="upiIdText">{{ upi_id }}</div>
+                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 mb-2" onclick="navigator.clipboard.writeText('{{ upi_id }}'); this.textContent='Copied ✓';">
+                  <i class="bi bi-clipboard me-1"></i>Copy UPI ID
+                </button>
+                <a href="{{ upi_uri }}" class="btn btn-sm w-100 rounded-pill text-white fw-bold py-2" style="background: #FF6B00;">
+                  <i class="bi bi-upi me-1"></i>Pay ₹{{ amount }} via UPI App
+                </a>
+              </div>
+            </div>
+
+            <div class="col-md-7">
+              <h5 class="fw-bold mb-3" style="color: #061E47;">અનલોક કરવાની 2 સરળ સ્ટેપ:</h5>
+              <ol class="small text-muted ps-3 mb-3">
+                <li class="mb-1">QR કોડ સ્કેન કરીને અથવા ઉપરના બટનથી <strong>₹{{ amount }}</strong> પેમેન્ટ કરો.</li>
+                <li>પેમેન્ટ પછી મળેલો <strong>12-અંકનો UTR / Reference નંબર</strong> નીચે સબમિટ કરો (10-15 મિનિટમાં અનલોક થઈ જશે).</li>
+              </ol>
+
+              {% if latest_payment and latest_payment.status == 'pending' %}
+                <div class="alert alert-warning rounded-3 small">
+                  <strong><i class="bi bi-hourglass-split me-1"></i>વેરિફિકેશન ચાલુ છે!</strong><br>
+                  તમારો UTR (<code>{{ latest_payment.utr_number }}</code>) મળી ગયો છે. એડમિન અપ્રૂવલ પછી તરત જ અનલોક થઈ જશે.
+                </div>
+              {% endif %}
+
+              <form method="post" class="mt-2">
+                {% csrf_token %}
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">12-Digit UTR / Reference Number *</label>
+                  <input type="text" name="utr_number" class="form-control rounded-3" placeholder="દા.ત. 435219876543" required minlength="8" maxlength="40">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">તમારું નામ (UPI પરનું નામ)</label>
+                  <input type="text" name="upi_sender_name" class="form-control rounded-3" placeholder="દા.ત. Deep Patel">
+                </div>
+                <button type="submit" class="btn w-100 rounded-pill text-white fw-bold py-2" style="background: #061E47;">
+                  UTR સબમિટ કરો અને PRO અનલોક કરો
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

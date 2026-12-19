@@ -219,3 +219,47 @@ footer.pp-footer {
     margin-top: auto !important;
     flex-shrink: 0;
 }
+
+
+/* NATIVE_APP_POLISH_V2 */
+@media (max-width: 768px) {
+    body {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .pp-navbar {
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        background: rgba(255, 255, 255, 0.94) !important;
+        box-shadow: 0 2px 12px rgba(6, 30, 71, 0.06);
+    }
+    .pp-mobile-nav {
+        padding-bottom: env(safe-area-inset-bottom, 6px) !important;
+        box-shadow: 0 -4px 18px rgba(6, 30, 71, 0.08) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+    .btn, a.btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn:active, .card:active {
+        transform: scale(0.985);
+        transition: transform 0.1s ease;
+    }
+    .card {
+        border-radius: 16px !important;
+    }
+    .container, .container-fluid {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    table {
+        font-size: 0.88rem;
+    }
+}

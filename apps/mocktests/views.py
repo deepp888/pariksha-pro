@@ -18,7 +18,7 @@ from apps.mocktests.models import MockTest, MockTestQuestion, StudentAnswer, Tes
 from apps.questions.models import QuestionOption
 
 PART_A_SLUGS = {'reasoning', 'mathematics', 'gujarati-grammar'}
-FREE_TRIAL_SLUGS = {'lrd-full-length-200-test-1'}
+FREE_TRIAL_SLUGS = set()
 
 SUBJECT_STYLE_MAP = {
     'reasoning': {'icon': 'bi-puzzle-fill', 'color': '#7C3AED', 'bg': '#F3E8FF'},
@@ -161,9 +161,15 @@ def start_test(request, slug):
     mock_test = get_object_or_404(MockTest, slug=slug, is_published=True)
     is_trial = mock_test.slug in FREE_TRIAL_SLUGS
 
-    if not request.user.is_authenticated and not is_trial:
-        messages.info(request, "આ મોક ટેસ્ટ આપવા માટે કૃપા કરીને લોગિન કરો. (ફુલ-લેન્થ ટેસ્ટ - ૧ લોગિન વગર ફ્રી છે!)")
+    if not request.user.is_authenticated:
+        messages.info(request, "મોક ટેસ્ટ આપવા માટે કૃપા કરીને લોગિન કરો. (ડેઈલી ક્વિઝ લોગિન વગર ફ્રી છે!)")
         return redirect(f"{settings.LOGIN_URL}?next={request.path}")
+
+    profile = getattr(request.user, 'profile', None)
+    is_pro = request.user.is_superuser or request.user.is_staff or bool(profile and getattr(profile, 'is_lifetime_pro', False))
+    if not is_pro:
+        messages.warning(request, "તમામ મોક ટેસ્ટ અનલોક કરવા માટે ₹88 લાઇફટાઇમ PRO એક્ટિવેટ કરો!")
+        return redirect('pro_upgrade')
 
     total_qs = mock_test.test_questions.count()
     if total_qs == 0:

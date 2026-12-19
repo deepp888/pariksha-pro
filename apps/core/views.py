@@ -94,3 +94,96 @@ def disclaimer(request):
         'page_title': 'ડિસ્ક્લેમર (Disclaimer)',
         'page_body': 'PARIKSHA PRO કોઈ સરકારી સંસ્થા નથી. અહીં દર્શાવેલ પરીક્ષા પરિણામો અને લીડરબોર્ડ ફક્ત પ્રેક્ટિસ માટે છે, તેને અધિકૃત સરકારી મેરિટ લિસ્ટ ગણવું નહીં.',
     })
+
+
+def live_leaderboard(request):
+    from django.db.models import Max
+    from apps.core.models import LeaderboardEntry
+    from apps.mocktests.models import TestAttempt
+
+    rows = []
+    for entry in LeaderboardEntry.objects.filter(is_active=True):
+        rows.append({
+            'name': entry.name,
+            'city': entry.city or 'ગુજરાત',
+            'score': round(float(entry.score), 2),
+            'total': entry.total_marks or 200,
+            'is_real_user': False,
+        })
+
+    # Merge real students' best submitted scores dynamically
+    completed = [TestAttempt.Status.SUBMITTED, TestAttempt.Status.AUTO_SUBMITTED]
+    real_scores = (
+        TestAttempt.objects.filter(student__isnull=False, status__in=completed)
+        .values('student_id', 'student__username', 'student__first_name', 'student__profile__display_name', 'student__profile__district')
+        .annotate(best_score=Max('obtained_marks'), max_total=Max('total_marks'))
+    )
+    for r in real_scores:
+        if r['best_score'] is None:
+            continue
+        display = r['student__profile__display_name'] or r['student__first_name'] or r['student__username']
+        rows.append({
+            'name': display,
+            'city': r['student__profile__district'] or 'ગુજરાત',
+            'score': round(float(r['best_score']), 2),
+            'total': int(r['max_total'] or 200),
+            'is_real_user': True,
+        })
+
+    rows.sort(key=lambda x: (-x['score'], x['name']))
+    for idx, row in enumerate(rows, start=1):
+        row['rank'] = idx
+        row['wins_tshirt'] = idx <= 10
+
+    return render(request, 'core/leaderboard.html', {
+        'leaders': rows[:25],
+        'top_ten_count': min(10, len(rows)),
+    })
+
+
+def pro_upgrade(request):
+    from urllib.parse import quote
+    from django.contrib import messages
+    from django.shortcuts import redirect
+    from apps.accounts.models import StudentProfile, SubscriptionPayment
+
+    upi_id = "8849968657@ibl"
+    payee_name = "PARIKSHA PRO(DEEP PATEL)"
+    amount = 88
+    upi_uri = f"upi://pay?pa={upi_id}&pn={quote(payee_name)}&am={amount}&cu=INR&tn={quote('PARIKSHA PRO Lifetime Access')}"
+    qr_url = f"https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data={quote(upi_uri, safe='')}"
+
+    is_pro = False
+    latest_payment = None
+
+    if request.user.is_authenticated:
+        profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+        is_pro = request.user.is_superuser or request.user.is_staff or profile.is_lifetime_pro
+        latest_payment = SubscriptionPayment.objects.filter(user=request.user).first()
+
+        if request.method == 'POST' and not is_pro:
+            utr = (request.POST.get('utr_number') or '').strip().upper()
+            sender = (request.POST.get('upi_sender_name') or '').strip()
+            if len(utr) < 8:
+                messages.error(request, "કૃપા કરીને માન્ય 12-અંકનો UTR / Reference નંબર દાખલ કરો.")
+            elif SubscriptionPayment.objects.filter(utr_number=utr).exists():
+                messages.warning(request, "આ UTR નંબર પહેલેથી જ સબમિટ થયેલ છે.")
+            else:
+                SubscriptionPayment.objects.create(
+                    user=request.user,
+                    amount=amount,
+                    utr_number=utr,
+                    upi_sender_name=sender,
+                )
+                messages.success(request, "તમારો UTR સફળતાપૂર્વક સબમિટ થઈ ગયો છે! 10-15 મિનિટમાં તમારું Lifetime PRO એક્ટિવેટ થઈ જશે.")
+                return redirect('pro_upgrade')
+
+    return render(request, 'core/pro_upgrade.html', {
+        'upi_id': upi_id,
+        'payee_name': payee_name,
+        'amount': amount,
+        'upi_uri': upi_uri,
+        'qr_url': qr_url,
+        'is_pro': is_pro,
+        'latest_payment': latest_payment,
+    })

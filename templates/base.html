@@ -430,7 +430,7 @@
             if (!a) return;
             const href = a.getAttribute('href') || '';
             // Allow mocktests list page and 1st free test
-            if (href === '/mocktests/' || href.includes('lrd-full-length-200-test-1')) return;
+            if (href === '/mocktests/') return;
             if (href.includes('/start/') || /^\/mocktests\/[^\/]+\/?$/.test(href)) {
                 e.preventDefault();
                 if (loginLink) loginLink.href = "{% url 'accounts:login' %}?next=" + encodeURIComponent(href);
