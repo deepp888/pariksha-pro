@@ -20,6 +20,76 @@
       </div>
     </div>
 
+
+    <!-- Logged-in Student Personal Rank & Top-10 Target Card -->
+    {% if user.is_authenticated and my_status %}
+      {% if my_status.has_attempt and my_status.in_top_10 %}
+        <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm mb-4 pp-my-rank-card" style="border: 2px solid #16A34A;">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <span class="badge rounded-pill px-3 py-1 mb-2" style="background: #DCFCE7; color: #15803D; font-size: 0.76rem;">
+                <i class="bi bi-patch-check-fill me-1"></i>TOP 10 WINNER ZONE 👕
+              </span>
+              <h2 class="h5 fw-bold mb-1 text-dark">
+                તમારો હાલનો રેન્ક: <span style="color: #15803D;">#{{ my_status.rank }}</span> • સ્કોર: <span style="color: #061E47;">{{ my_status.score }}/{{ my_status.total }}</span>
+              </h2>
+              <p class="small text-muted mb-0">અભિનંદન! તમે અત્યારે Top 10 માં છો અને Free T-Shirt માટે આગળ છો. તમારો રેન્ક જાળવી રાખવા પ્રેક્ટિસ ચાલુ રાખો.</p>
+            </div>
+            <a href="{% url 'mocktests:list' %}" class="btn btn-success btn-sm fw-bold rounded-pill px-4">
+              સ્કોર વધુ સુધારો <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      {% elif my_status.has_attempt %}
+        <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm mb-4 pp-my-rank-card" style="border: 2px solid #FF6B00;">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <span class="badge rounded-pill px-3 py-1 mb-2" style="background: #FFF2E6; color: #EA580C; font-size: 0.76rem;">
+                <i class="bi bi-bullseye me-1"></i>તમારું TOP 10 ટાર્ગેટ
+              </span>
+              <h2 class="h5 fw-bold mb-1" style="color: #061E47;">
+                તમારો રેન્ક: <span style="color: #FF6B00;">#{{ my_status.rank }}</span> • બેસ્ટ સ્કોર: {{ my_status.score }}/{{ my_status.total }}
+              </h2>
+              <p class="small text-muted mb-0">
+                Top 10 (Free T-Shirt 👕) માં આવવા માટે તમારે ફક્ત <strong style="color: #EA580C;">+{{ my_status.marks_needed }} માર્ક્સ</strong> વધુ લાવવાની જરૂર છે! (Top 10 કટઓફ: {{ my_status.tenth_score }})
+              </p>
+            </div>
+            <a href="{% url 'mocktests:list' %}" class="btn btn-sm fw-bold rounded-pill px-4 text-white" style="background: #FF6B00;">
+              નવો ટેસ્ટ આપો <i class="bi bi-lightning-charge-fill ms-1"></i>
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm mb-4 pp-my-rank-card" style="border: 2px solid #061E47;">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <span class="badge rounded-pill px-3 py-1 mb-2" style="background: #E8EEF7; color: #061E47; font-size: 0.76rem;">
+                <i class="bi bi-person-badge-fill me-1"></i>તમારો લાઇવ રેન્ક
+              </span>
+              <h2 class="h5 fw-bold mb-1" style="color: #061E47;">
+                {% if my_status.is_admin %}એડમિન એકાઉન્ટ (લીડરબોર્ડમાંથી બાકાત){% else %}હજુ સુધી કોઈ મોક ટેસ્ટ સબમિટ કર્યો નથી{% endif %}
+              </h2>
+              <p class="small text-muted mb-0">
+                અત્યારે Top 10 માં આવવા માટે <strong>{{ my_status.tenth_score }}+ માર્ક્સ</strong> જરૂરી છે. આજે જ ફુલ મોક ટેસ્ટ આપીને તમારો રેન્ક જુઓ!
+              </p>
+            </div>
+            <a href="{% url 'mocktests:list' %}" class="btn btn-sm fw-bold rounded-pill px-4 text-white" style="background: #061E47;">
+              પહેલો ટેસ્ટ આપો <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="p-3 rounded-4 bg-white shadow-sm mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2 pp-my-rank-card" style="border: 1.5px dashed #061E47;">
+        <span class="small fw-semibold text-dark">
+          <i class="bi bi-person-circle text-primary me-1"></i>તમારો પોતાનો રેન્ક અને Top 10 ટાર્ગેટ જોવા માટે લોગિન કરો (કટઓફ: <strong>{{ tenth_score }} માર્ક્સ</strong>).
+        </span>
+        <a href="{% url 'accounts:login' %}?next={% url 'live_leaderboard' %}" class="btn btn-sm fw-bold rounded-pill px-3 text-white" style="background: #061E47;">
+          લોગિન કરો
+        </a>
+      </div>
+    {% endif %}
+
     <!-- Live Leaderboard Table -->
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
       <div class="card-header bg-white py-3 px-4 d-flex align-items-center justify-content-between border-bottom">
@@ -43,7 +113,7 @@
               <td class="ps-4 fw-bold">
                 {% if row.rank == 1 %}🥇 #1{% elif row.rank == 2 %}🥈 #2{% elif row.rank == 3 %}🥉 #3{% else %}#{{ row.rank }}{% endif %}
               </td>
-              <td class="fw-semibold text-dark">{{ row.name }}</td>
+              <td class="fw-semibold text-dark">{{ row.name }}{% if row.is_me %} <span class="badge bg-primary rounded-pill ms-1" style="font-size:0.68rem;">તમે</span>{% endif %}</td>
               <td class="text-muted small">{{ row.city }}</td>
               <td class="text-end fw-bold" style="color: #061E47;">{{ row.score }} / {{ row.total }}</td>
               <td class="text-end pe-4">

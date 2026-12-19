@@ -104,6 +104,7 @@ def live_leaderboard(request):
     rows = []
     for entry in LeaderboardEntry.objects.filter(is_active=True):
         rows.append({
+            'student_id': None,
             'name': entry.name,
             'city': entry.city or 'ગુજરાત',
             'score': round(float(entry.score), 2),
@@ -111,10 +112,15 @@ def live_leaderboard(request):
             'is_real_user': False,
         })
 
-    # Merge real students' best submitted scores dynamically
+    # Merge real students' best submitted scores dynamically (excluding admin/staff)
     completed = [TestAttempt.Status.SUBMITTED, TestAttempt.Status.AUTO_SUBMITTED]
     real_scores = (
-        TestAttempt.objects.filter(student__isnull=False, student__is_staff=False, student__is_superuser=False, status__in=completed)
+        TestAttempt.objects.filter(
+            student__isnull=False,
+            student__is_staff=False,
+            student__is_superuser=False,
+            status__in=completed,
+        )
         .values('student_id', 'student__username', 'student__first_name', 'student__profile__display_name', 'student__profile__district')
         .annotate(best_score=Max('obtained_marks'), max_total=Max('total_marks'))
     )
@@ -123,6 +129,7 @@ def live_leaderboard(request):
             continue
         display = r['student__profile__display_name'] or r['student__first_name'] or r['student__username']
         rows.append({
+            'student_id': r['student_id'],
             'name': display,
             'city': r['student__profile__district'] or 'ગુજરાત',
             'score': round(float(r['best_score']), 2),
@@ -131,15 +138,47 @@ def live_leaderboard(request):
         })
 
     rows.sort(key=lambda x: (-x['score'], x['name']))
+    current_uid = request.user.id if request.user.is_authenticated else None
     for idx, row in enumerate(rows, start=1):
         row['rank'] = idx
         row['wins_tshirt'] = idx <= 10
+        row['is_me'] = (current_uid is not None and row['student_id'] == current_uid)
+
+    tenth_score = rows[9]['score'] if len(rows) >= 10 else (rows[-1]['score'] if rows else 0.0)
+    my_status = None
+    if request.user.is_authenticated:
+        me = next((r for r in rows if r['is_me']), None)
+        if me:
+            in_top_10 = me['rank'] <= 10
+            marks_needed = 0.0 if in_top_10 else round(max(0.25, tenth_score - me['score'] + 0.25), 2)
+            my_status = {
+                'has_attempt': True,
+                'rank': me['rank'],
+                'score': me['score'],
+                'total': me['total'],
+                'in_top_10': in_top_10,
+                'marks_needed': marks_needed,
+                'tenth_score': tenth_score,
+                'is_admin': False,
+            }
+        else:
+            my_status = {
+                'has_attempt': False,
+                'rank': None,
+                'score': 0.0,
+                'total': 200,
+                'in_top_10': False,
+                'marks_needed': round(tenth_score + 0.25, 2) if tenth_score else 0.0,
+                'tenth_score': tenth_score,
+                'is_admin': bool(request.user.is_staff or request.user.is_superuser),
+            }
 
     return render(request, 'core/leaderboard.html', {
         'leaders': rows[:25],
         'top_ten_count': min(10, len(rows)),
+        'tenth_score': tenth_score,
+        'my_status': my_status,
     })
-
 
 def pro_upgrade(request):
     from urllib.parse import quote
