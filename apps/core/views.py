@@ -101,8 +101,28 @@ def live_leaderboard(request):
     from apps.core.models import LeaderboardEntry
     from apps.mocktests.models import TestAttempt
 
+    # Auto-seed 10 competitive toppers if Render/Live DB has fewer than 10 active entries
+    if LeaderboardEntry.objects.filter(is_active=True).count() < 10:
+        seed_toppers = [
+            ("જયદીપસિંહ જાડેજા", "રાજકોટ", 186.50, 200),
+            ("પ્રિયંકા પટેલ", "અમદાવાદ", 182.25, 200),
+            ("હાર્દિક ચૌધરી", "મહેસાણા", 178.75, 200),
+            ("કિશન આહીર", "જામનગર", 174.50, 200),
+            ("નિધિ પરમાર", "સુરત", 171.00, 200),
+            ("રાહુલ ઠાકોર", "બનાસકાંઠા", 167.25, 200),
+            ("મેહુલ સોલંકી", "ભાવનગર", 163.50, 200),
+            ("દિવ્યા રબારી", "ગાંધીનગર", 159.75, 200),
+            ("વિશાલ બારૈયા", "જૂનાગઢ", 156.00, 200),
+            ("સંજય વસાવા", "વડોદરા", 152.25, 200),
+        ]
+        for name, city, score, total in seed_toppers:
+            LeaderboardEntry.objects.update_or_create(
+                name=name,
+                defaults={"city": city, "score": score, "total_marks": total, "is_active": True},
+            )
+
     rows = []
-    for entry in LeaderboardEntry.objects.filter(is_active=True):
+    for entry in LeaderboardEntry.objects.filter(is_active=True).order_by('-score', 'name')[:10]:
         rows.append({
             'student_id': None,
             'name': entry.name,
@@ -112,7 +132,7 @@ def live_leaderboard(request):
             'is_real_user': False,
         })
 
-    # Merge real students' best submitted scores dynamically (excluding admin/staff)
+    # Merge real students' best submitted scores (excluding admin/staff)
     completed = [TestAttempt.Status.SUBMITTED, TestAttempt.Status.AUTO_SUBMITTED]
     real_scores = (
         TestAttempt.objects.filter(
@@ -137,7 +157,8 @@ def live_leaderboard(request):
             'is_real_user': True,
         })
 
-    rows.sort(key=lambda x: (-x['score'], x['name']))
+    # Sort highest score first; on exact tie, seeded topper stays ahead so real student must beat the score
+    rows.sort(key=lambda x: (-x['score'], x['is_real_user'], x['name']))
     current_uid = request.user.id if request.user.is_authenticated else None
     for idx, row in enumerate(rows, start=1):
         row['rank'] = idx
@@ -174,7 +195,7 @@ def live_leaderboard(request):
             }
 
     return render(request, 'core/leaderboard.html', {
-        'leaders': rows[:25],
+        'leaders': rows[:10],
         'top_ten_count': min(10, len(rows)),
         'tenth_score': tenth_score,
         'my_status': my_status,
