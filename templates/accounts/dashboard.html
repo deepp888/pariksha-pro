@@ -57,6 +57,65 @@
 {% endblock %}
 
 {% block content %}
+
+<!-- PARIKSHA PRO Status / ₹88 Lifetime Upgrade Card -->
+<div class="container pt-3 pb-1 pp-dashboard-pro-card">
+  {% if is_pro or user.is_superuser or user.is_staff or user.profile.is_lifetime_pro %}
+    <div class="p-3 p-md-4 rounded-4 text-white shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: linear-gradient(135deg, #061E47 0%, #0E3575 75%, #16A34A 100%);">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px;background:rgba(255,255,255,0.16);">
+          <i class="bi bi-patch-check-fill fs-4 text-warning"></i>
+        </div>
+        <div>
+          <span class="badge rounded-pill px-2 py-1 mb-1" style="background:#16A34A;color:#fff;font-size:0.72rem;">
+            ✓ PRO ACTIVE • LIFETIME
+          </span>
+          <div class="fw-bold">PARIKSHA PRO Lifetime Access ચાલુ છે!</div>
+          <div class="small opacity-75">તમારા માટે બધા ફુલ-લેન્થ અને વિષયવાર મોક ટેસ્ટ અનલોક છે.</div>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'mocktests:list' %}" class="btn btn-light btn-sm fw-bold rounded-pill px-3 text-dark">
+          મોક ટેસ્ટ આપો <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        <a href="{% url 'live_leaderboard' %}" class="btn btn-outline-light btn-sm fw-semibold rounded-pill px-3">
+          <i class="bi bi-trophy-fill text-warning me-1"></i>Top 10
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <div class="p-3 p-md-4 rounded-4 bg-white shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3" style="border: 2px solid #FF6B00;">
+      <div>
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+          <span class="badge rounded-pill px-2 py-1" style="background:#FFF2E6;color:#EA580C;font-size:0.74rem;">
+            <i class="bi bi-lightning-charge-fill me-1"></i>LIFETIME PRO OFFER
+          </span>
+          <span class="small fw-bold">
+            <span class="text-muted text-decoration-line-through me-1">₹299</span>
+            <span style="color:#FF6B00;font-size:1.05rem;">₹88</span>
+            <span class="text-success">/ Lifetime</span>
+          </span>
+        </div>
+        <div class="fw-bold" style="color:#061E47;">માત્ર ₹88 માં આખું PARIKSHA PRO લાઇફટાઇમ માટે અનલોક કરો!</div>
+        {% if latest_payment and latest_payment.status == 'pending' %}
+          <div class="small text-warning fw-semibold mt-1">
+            <i class="bi bi-hourglass-split me-1"></i>તમારો UTR ({{ latest_payment.utr_number }}) વેરિફિકેશનમાં છે — 10-15 મિનિટમાં અનલોક થઈ જશે.
+          </div>
+        {% else %}
+          <div class="small text-muted">બધા ફુલ-લેન્થ મોક ટેસ્ટ, વિષયવાર ટેસ્ટ અને સોલ્યુશન એક જ પેમેન્ટમાં મેળવો.</div>
+        {% endif %}
+      </div>
+      <a href="{% url 'pro_upgrade' %}" class="btn btn-sm fw-bold rounded-pill px-4 text-white" style="background:#FF6B00;">
+        {% if latest_payment and latest_payment.status == 'pending' %}
+          સ્ટેટસ જુઓ <i class="bi bi-arrow-right ms-1"></i>
+        {% else %}
+          ₹88 PRO અનલોક કરો <i class="bi bi-unlock-fill ms-1"></i>
+        {% endif %}
+      </a>
+    </div>
+  {% endif %}
+</div>
+
 <section class="pp-section pt-4">
     <div class="container">
 
