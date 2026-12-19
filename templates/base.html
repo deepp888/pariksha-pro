@@ -245,7 +245,7 @@
                     <li class="nav-item"><a class="nav-link pp-nav-link" href="/resources/papers/">Old Papers</a></li>
                     <li class="nav-item"><a class="nav-link pp-nav-link" href="/#leaderboard"><i class="bi bi-trophy-fill text-warning me-1"></i>Leaderboard</a></li>
                     <li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'lrd_guide' %}">LRD Guide</a></li>
-<li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'live_leaderboard' %}"><i class="bi bi-trophy-fill text-warning me-1"></i>Top 10</a></li>
+<li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'live_leaderboard' %}"><i class="bi bi-trophy-fill text-warning me-1"></i>Leaderboard</a></li>
 <li class="nav-item ms-lg-1"><a class="nav-link pp-nav-link px-3 py-1 rounded-pill text-white fw-bold" style="background:#FF6B00;font-size:0.82rem;" href="{% url 'pro_upgrade' %}"><i class="bi bi-patch-check-fill me-1"></i>₹88 PRO</a></li>
                 </ul>
 
@@ -365,7 +365,7 @@
         <a href="/questions/"><i class="bi bi-lightning-charge"></i><span>Practice</span></a>
         <a href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}"><i class="bi bi-person"></i><span>{% if user.is_authenticated %}Profile{% else %}Login{% endif %}</span></a>
     
-<a href="{% url 'live_leaderboard' %}"><i class="bi bi-trophy-fill"></i><span>Top 10</span></a>
+<a href="{% url 'live_leaderboard' %}"><i class="bi bi-trophy-fill"></i><span>Leaderboard</span></a>
 <a href="{% url 'pro_upgrade' %}" style="color:#FF6B00;font-weight:700;"><i class="bi bi-patch-check-fill"></i><span>₹88 PRO</span></a>
 </div>
 

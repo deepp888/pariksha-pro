@@ -114,7 +114,7 @@ def live_leaderboard(request):
     # Merge real students' best submitted scores dynamically
     completed = [TestAttempt.Status.SUBMITTED, TestAttempt.Status.AUTO_SUBMITTED]
     real_scores = (
-        TestAttempt.objects.filter(student__isnull=False, status__in=completed)
+        TestAttempt.objects.filter(student__isnull=False, student__is_staff=False, student__is_superuser=False, status__in=completed)
         .values('student_id', 'student__username', 'student__first_name', 'student__profile__display_name', 'student__profile__district')
         .annotate(best_score=Max('obtained_marks'), max_total=Max('total_marks'))
     )
