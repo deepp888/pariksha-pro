@@ -327,3 +327,48 @@ main {
         padding-right: 14px;
     }
 }
+
+
+/* WHATSAPP_SUPPORT_FLOAT */
+.pp-wa-float {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    z-index: 1040;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #25D366;
+    color: #ffffff !important;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 10px 16px;
+    border-radius: 50px;
+    box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pp-wa-float i {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.pp-wa-float:hover {
+    background: #1EBE5D;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(37, 211, 102, 0.45);
+}
+
+@media (max-width: 991.98px) {
+    .pp-wa-float {
+        right: 14px;
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+        padding: 10px 14px;
+        font-size: 0.8rem;
+    }
+}
+
+body.pp-in-exam .pp-wa-float {
+    display: none !important;
+}
