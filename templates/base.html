@@ -228,6 +228,7 @@
             </a>
 
             <div class="d-flex align-items-center gap-2 d-lg-none">
+                <a href="{% url 'daily_quiz' %}" class="pp-app-dl-btn text-decoration-none" style="background:#DCFCE7;color:#15803D;border-color:#86EFAC;" title="Free Daily Quiz"><i class="bi bi-lightning-charge-fill"></i><span>Quiz</span></a>
                 <button type="button" class="pp-app-dl-btn js-pp-install" title="Download App"><i class="bi bi-download"></i> 
                     
                     <span>App</span>
@@ -241,6 +242,7 @@
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
                     <li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'home' %}">Home</a></li>
                     <li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'mocktests:list' %}">Mock Tests</a></li>
+                    <li class="nav-item"><a class="nav-link pp-nav-link fw-bold" style="color:#16A34A !important;" href="{% url 'daily_quiz' %}"><i class="bi bi-lightning-charge-fill me-1"></i>Daily Quiz <span class="badge bg-success rounded-pill" style="font-size:0.62rem;">FREE</span></a></li>
                     <li class="nav-item"><a class="nav-link pp-nav-link" href="/questions/">Practice</a></li>
                     <li class="nav-item"><a class="nav-link pp-nav-link" href="/resources/papers/">Old Papers</a></li>
                     <li class="nav-item"><a class="nav-link pp-nav-link" href="{% url 'lrd_guide' %}">LRD Guide</a></li>

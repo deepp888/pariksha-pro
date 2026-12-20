@@ -13,6 +13,7 @@ urlpatterns = [
     path('', core_views.home, name='home'),
     path('lrd-guide/', core_views.lrd_guide, name='lrd_guide'),
     path('leaderboard/', core_views.live_leaderboard, name='live_leaderboard'),
+    path('daily-quiz/', core_views.daily_quiz, name='daily_quiz'),
     path('pro-upgrade/', core_views.pro_upgrade, name='pro_upgrade'),
     path('manifest.json', core_views.pwa_manifest, name='pwa_manifest'),
     path('sw.js', core_views.pwa_service_worker, name='pwa_sw'),
