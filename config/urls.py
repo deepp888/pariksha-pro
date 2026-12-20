@@ -3,6 +3,7 @@ from django.urls import include, path
 from django.conf import settings
 from django.conf.urls.static import static
 from apps.core import views as core_views
+from apps.mocktests import views as mocktest_views
 
 admin.site.site_header = "PARIKSHA PRO — Admin Panel"
 admin.site.site_title = "PARIKSHA PRO Admin"
@@ -13,6 +14,7 @@ urlpatterns = [
     path('', core_views.home, name='home'),
     path('lrd-guide/', core_views.lrd_guide, name='lrd_guide'),
     path('leaderboard/', core_views.live_leaderboard, name='live_leaderboard'),
+    path('daily-challenge/', mocktest_views.daily_challenge_go, name='daily_challenge_go'),
     path('pro-upgrade/', core_views.pro_upgrade, name='pro_upgrade'),
     path('manifest.json', core_views.pwa_manifest, name='pwa_manifest'),
     path('sw.js', core_views.pwa_service_worker, name='pwa_sw'),

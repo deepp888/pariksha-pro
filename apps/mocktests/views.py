@@ -183,7 +183,7 @@ def start_test(request, slug):
         messages.info(request, "મોક ટેસ્ટ આપવા માટે કૃપા કરીને લોગિન કરો. (ડેઈલી ક્વિઝ લોગિન વગર ફ્રી છે!)")
         return redirect(f"{settings.LOGIN_URL}?next={request.path}")
 
-    is_pro = _user_has_pro(request.user)
+    is_pro = _user_has_pro(request.user) or str(getattr(mock_test, 'slug', '')).startswith('daily-challenge')
     if not is_pro:
         messages.warning(request, "તમામ મોક ટેસ્ટ અનલોક કરવા માટે ₹88 લાઇફટાઇમ PRO એક્ટિવેટ કરો!")
         return redirect('pro_upgrade')
@@ -552,3 +552,15 @@ def _resolve_mocktest_user(request, mock_test):
         return guest
     return None
 
+
+
+def daily_challenge_go(request):
+    from django.shortcuts import redirect
+    latest_dc = (
+        MockTest.objects.filter(is_published=True, slug__startswith='daily-challenge')
+        .order_by('-id')
+        .first()
+    )
+    if latest_dc:
+        return redirect('mocktests:start', slug=latest_dc.slug)
+    return redirect('mocktests:list')

@@ -177,7 +177,7 @@
                                 <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
                             </div>
                         </div>
-                        {% if is_pro %}
+                        {% if is_pro or 'daily-challenge' in test.slug %}
 <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-primary w-100 py-2 small">
                             {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
                         </a>
@@ -229,7 +229,7 @@
                                 <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
                             </div>
                         </div>
-                        {% if is_pro %}
+                        {% if is_pro or 'daily-challenge' in test.slug %}
 <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-navy w-100 py-2 small">
                             {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
                         </a>
@@ -286,7 +286,7 @@
                                 <span><i class="bi bi-dash-circle text-danger me-1"></i>-0.25</span>
                             </div>
                         </div>
-                        {% if is_pro %}
+                        {% if is_pro or 'daily-challenge' in test.slug %}
 <a href="{% url 'mocktests:start' test.slug %}" class="btn btn-pp-outline w-100 py-2 small">
                             {% if test.user_stat %}ફરી ટેસ્ટ આપો{% else %}ટેસ્ટ શરૂ કરો{% endif %} <i class="bi bi-arrow-right ms-1"></i>
                         </a>
