@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, Max
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import resolve_url, get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from reportlab.lib.pagesizes import A4
@@ -181,7 +181,7 @@ def start_test(request, slug):
 
     if not request.user.is_authenticated:
         messages.info(request, "મોક ટેસ્ટ આપવા માટે કૃપા કરીને લોગિન કરો. (ડેઈલી ક્વિઝ લોગિન વગર ફ્રી છે!)")
-        return redirect(f"{settings.LOGIN_URL}?next={request.path}")
+        return redirect(f"{resolve_url(settings.LOGIN_URL)}?next={request.path}")
 
     is_pro = _user_has_pro(request.user) or str(getattr(mock_test, 'slug', '')).startswith('daily-challenge')
     if not is_pro:
