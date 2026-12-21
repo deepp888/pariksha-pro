@@ -179,7 +179,7 @@ def start_test(request, slug):
     mock_test = get_object_or_404(MockTest, slug=slug, is_published=True)
     is_trial = mock_test.slug in FREE_TRIAL_SLUGS
 
-    if not request.user.is_authenticated:
+    if not request.user.is_authenticated and not str(slug).startswith('daily-challenge'):
         messages.info(request, "મોક ટેસ્ટ આપવા માટે કૃપા કરીને લોગિન કરો. (ડેઈલી ક્વિઝ લોગિન વગર ફ્રી છે!)")
         return redirect(f"{resolve_url(settings.LOGIN_URL)}?next={request.path}")
 
